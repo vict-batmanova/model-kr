@@ -23,8 +23,8 @@
        padding:9px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-size:14px;color:var(--muted)}
   .tab.active{background:#fff;color:var(--ink);font-weight:600}
   main{padding:22px 24px 40px}
-  .grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
-  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
   .card h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em}
   .field{display:grid;grid-template-columns:1fr 108px;gap:10px;align-items:center;margin:7px 0}
@@ -39,6 +39,8 @@
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   button.primary:hover{background:#1a5fd0}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
+  #q_pn{overflow-x:auto}
+  #q_pn table{min-width:520px}
   th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
   th:first-child,td:first-child{text-align:left}
   thead th{color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:1px solid #c9d2dd}
@@ -85,8 +87,14 @@
   .pv-node.out{background:#eaf7ef;border-color:#bfe3cd;font-weight:600}
   .pv-arrow{color:#93a1b1}
   @media(max-width:640px){
+    header{padding:14px 14px 0}
+    main{padding:16px 14px 32px}
     .pv-v{font-size:27px}
-    .pv-facts{grid-template-columns:repeat(3,1fr)}
+    .pv-main{min-width:0;flex:1 1 100%}
+    .pv-facts{grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 100%}
+    .pv-bottle{flex:1 1 100%}
+    .field{grid-template-columns:minmax(0,1fr) 92px}
+    .tab{padding:8px 12px;font-size:13px}
   }
 </style>
 </head>
