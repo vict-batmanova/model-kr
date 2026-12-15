@@ -14,21 +14,30 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
        font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-  header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px 0}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px 16px}
   .wrap{max-width:1180px;margin:0 auto}
   h1{font-size:20px;margin:0 0 4px}
   .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-  .tabs{display:flex;gap:6px;margin-bottom:-1px}
-  .tab{border:1px solid var(--line);border-bottom:none;background:#eef1f5;
-       padding:9px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-size:14px;color:var(--muted)}
-  .tab.active{background:#fff;color:var(--ink);font-weight:600}
-  main{padding:22px 24px 40px}
+
+  /* переключатель задач */
+  .tabs{display:inline-flex;gap:4px;background:#e9edf3;border:1px solid var(--line);
+        border-radius:10px;padding:4px}
+  .tab{border:1px solid transparent;background:transparent;border-radius:7px;padding:8px 16px;
+       font:14px inherit;color:var(--muted);cursor:pointer}
+  .tab:hover{background:#fff;color:var(--ink)}
+  .tab.active{background:#fff;border-color:var(--line);color:var(--ink);font-weight:650;
+              box-shadow:0 1px 2px rgba(16,35,66,.06)}
+
+  main{padding:20px 24px 40px}
   .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
   @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
   .card h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em}
   .field{display:grid;grid-template-columns:1fr 108px;gap:10px;align-items:center;margin:7px 0}
   .field label{font-size:13.5px;color:var(--muted)}
+  .field.big{margin:10px 0}
+  .field.big label{font-size:14.5px;color:var(--ink);font-weight:600}
+  .field.big input{font-size:15px;padding:8px}
   input[type=number],select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;
        font:14px/1.2 inherit;text-align:right;background:#fbfcfe;width:100%}
   input[type=number]:focus,select:focus{outline:2px solid #bcd3f7;border-color:var(--accent)}
@@ -36,8 +45,6 @@
   button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;
          font:13.5px inherit;cursor:pointer}
   button:hover{background:var(--soft)}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  button.primary:hover{background:#1a5fd0}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
   #q_pn{overflow-x:auto}
   #q_pn table{min-width:520px}
@@ -56,7 +63,16 @@
   details{margin-top:10px}
   summary{cursor:pointer;font-size:13.5px;color:var(--accent)}
   code{background:#f0f3f7;padding:1px 5px;border-radius:4px;font-size:12.5px}
-  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .grp{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+       color:var(--muted);margin:14px 0 2px}
+
+  /* верх вкладки: вопрос → ответ → схема */
+  .hero{background:#fff;border:1px solid var(--line);border-radius:12px;
+        padding:16px 18px 14px;margin-bottom:16px}
+  .hero-k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+          color:var(--accent)}
+  .hero-q{font-size:19px;font-weight:650;line-height:1.3;margin:6px 0 0;max-width:74ch}
 
   /* паспорт модели: вердикт, три числа, узкое место */
   .passport{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin:12px 0 10px}
@@ -79,43 +95,38 @@
              padding:8px 12px;font-size:12.5px;line-height:1.35;color:#33404f}
   .pv-bottle b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
                color:var(--muted);margin-bottom:3px}
-  .pv-flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 14px;
+  .pv-flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0;
            font-size:11.5px;color:#33404f}
   .pv-node{border:1px solid #cfdcee;background:#fff;border-radius:7px;padding:3px 8px;
            white-space:nowrap}
   .pv-node.gate{background:#eef4ff;border-color:#b9d0f0;font-weight:600}
   .pv-node.out{background:#eaf7ef;border-color:#bfe3cd;font-weight:600}
   .pv-arrow{color:#93a1b1}
+  .hero-note{font-size:11.5px;color:var(--muted);margin-top:8px}
+
   @media(max-width:640px){
-    header{padding:14px 14px 0}
-    main{padding:16px 14px 32px}
+    header{padding:14px 14px 12px}
+    main{padding:14px 14px 32px}
+    .hero{padding:14px}
+    .hero-q{font-size:17px}
     .pv-v{font-size:27px}
     .pv-main{min-width:0;flex:1 1 100%}
     .pv-facts{grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 100%}
     .pv-bottle{flex:1 1 100%}
     .field{grid-template-columns:minmax(0,1fr) 92px}
-    .tab{padding:8px 12px;font-size:13px}
+    .tab{padding:8px 11px;font-size:13px}
   }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>Имитационная модель: очередь и портфель микро-автоматизаций</h1>
-    <div class="sub">Одна страница — две модели. Слева параметры, справа расчёт; вердикт наверху меняется вместе с ними.</div>
-    <div class="passport">
-      <div class="pv-main">
-        <div class="pv-k" id="pv_label">—</div>
-        <div class="pv-v" id="pv_value">—</div>
-        <div class="pv-s" id="pv_state">—</div>
-      </div>
-      <div class="pv-facts" id="pv_facts"></div>
-      <div class="pv-bottle" id="pv_bottle"></div>
-    </div>
-    <div class="pv-flow" id="pv_flow"></div>
-    <div class="tabs">
-      <div class="tab active" data-tab="queue">Очередь (СМО)</div>
-      <div class="tab" data-tab="port">Портфель (СД)</div>
+    <h1>Имитационная модель: очередь к банкомату и портфель идей</h1>
+    <div class="sub">Две модели из контрольной работы. На каждой вкладке сверху вопрос и ответ,
+      ниже — что можно менять и проверка расчёта. Числа пересчитываются сразу при вводе.</div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="queue" role="tab">Задача 1 · Очередь к банкомату</button>
+      <button class="tab" data-tab="port" role="tab">Задача 2 · Портфель идей</button>
     </div>
   </div>
 </header>
@@ -123,46 +134,74 @@
 <main class="wrap">
 <!-- ===================== ОЧЕРЕДЬ ===================== -->
 <section id="tab-queue">
+  <div class="hero">
+    <div class="hero-k">Система массового обслуживания · M/M/s и M/M/s/K</div>
+    <div class="hero-q">Сколько в среднем ждёт машина у банкомата — и что изменит второй банкомат?</div>
+    <div class="passport">
+      <div class="pv-main">
+        <div class="pv-k" id="q_label">—</div>
+        <div class="pv-v" id="q_value">—</div>
+        <div class="pv-s" id="q_state">—</div>
+      </div>
+      <div class="pv-facts" id="q_facts"></div>
+      <div class="pv-bottle" id="q_bottle"></div>
+    </div>
+    <div class="pv-flow" id="q_flow"></div>
+    <div class="hero-note">Формулы те же, что в Excel и отчёте; источники данных и допущения — в самом отчёте.</div>
+  </div>
+
   <div class="grid">
     <div>
       <div class="card">
-        <h2>Параметры</h2>
-        <div class="field"><label>Интенсивность потока λ, машин/ч</label><input id="q_lam" type="number" value="15" step="0.1" min="0.1"></div>
-        <div class="field"><label>Время обслуживания τ, мин</label><input id="q_tau" type="number" value="3" step="0.1" min="0.1"></div>
-        <div class="field"><label>Число каналов s</label><input id="q_s" type="number" value="1" step="1" min="1" max="12"></div>
-        <div class="field"><label>Мест в системе K (0 = без ограничения)</label><input id="q_K" type="number" value="0" step="1" min="0"></div>
-        <div class="field"><label>Разброс обслуживания σ, мин</label><input id="q_sigma" type="number" value="3" step="0.1" min="0"></div>
+        <h2>Что можно менять</h2>
+        <div class="field big"><label for="q_lam">Машин приезжает за час, λ</label>
+          <input id="q_lam" type="number" value="15" step="0.1" min="0.1"></div>
+        <div class="field big"><label for="q_tau">Минут на одно обслуживание, τ</label>
+          <input id="q_tau" type="number" value="3" step="0.1" min="0.1"></div>
+        <div class="field big"><label for="q_s">Банкоматов, s</label>
+          <input id="q_s" type="number" value="1" step="1" min="1" max="12"></div>
         <div class="btnrow">
-          <button data-preset="q1">1 банкомат</button>
-          <button data-preset="q1k">1, 3 места</button>
-          <button data-preset="q2">2 банкомата</button>
-          <button data-preset="q2k">2, 3 места</button>
+          <button data-preset="q1">Один банкомат</button>
+          <button data-preset="q2">Два банкомата</button>
+          <button data-preset="q1k">Один + 3 места</button>
+          <button data-preset="q2k">Два + 3 места</button>
         </div>
-        <div class="hint">Единицы: λ — машины в час, τ и σ — минуты. Ограничение K считает и обслуживаемую машину. Расчёт идёт сразу при вводе — кнопки «Рассчитать» нет.</div>
+        <details>
+          <summary>Ещё параметры: места в очереди и разброс обслуживания</summary>
+          <div class="field"><label for="q_K">Мест в системе, K (0 — без ограничения)</label>
+            <input id="q_K" type="number" value="0" step="1" min="0"></div>
+          <div class="field"><label for="q_sigma">Разброс времени обслуживания σ, мин</label>
+            <input id="q_sigma" type="number" value="3" step="0.1" min="0"></div>
+          <div class="hint">K считает и обслуживаемую машину: при K = 3 третья машина уже
+            может получить отказ. σ нужен только для проверки «а если обслуживание не строго
+            случайное».</div>
+        </details>
+        <div class="hint">Расчёт идёт сразу при вводе — кнопки «Рассчитать» нет.</div>
       </div>
       <div class="card">
-        <h2>Проверка</h2>
+        <h2>Проверка расчёта</h2>
         <div class="checks" id="q_checks"></div>
       </div>
     </div>
 
     <div>
       <div class="card">
-        <h2>Результат</h2>
+        <h2>Ответ в числах</h2>
         <div class="kpi" id="q_kpi"></div>
       </div>
       <div class="card">
-        <h2>Распределение числа машин P<sub>n</sub></h2>
+        <h2>Сколько машин в системе в каждый момент</h2>
         <div id="q_pn"></div>
         <div id="q_chart"></div>
       </div>
       <div class="card">
-        <h2>Нормальное обслуживание (аппроксимация Полачека–Хинчина)</h2>
+        <h2>Если обслуживание не строго случайное</h2>
         <table id="q_norm">
           <thead><tr><th>σ, мин</th><th>c = σ/τ</th><th>Lq</th><th>L</th><th>Wq, мин</th><th>W, мин</th></tr></thead>
           <tbody></tbody>
         </table>
-        <div class="note" style="margin-top:8px">Формула: Lq = ρ²(1+c²) / (2(1−ρ)); при c = 1 совпадает с M/M/1, при c = 0 очередь минимальна.</div>
+        <div class="note" style="margin-top:8px">Проверка по формуле Полачека–Хинчина:
+          Lq = ρ²(1+c²) / (2(1−ρ)); при c = 1 совпадает с M/M/1, при c = 0 очередь минимальна.</div>
       </div>
       <div class="card">
         <h2>Как это считается</h2>
@@ -178,40 +217,82 @@
 
 <!-- ===================== ПОРТФЕЛЬ ===================== -->
 <section id="tab-port" style="display:none">
+  <div class="hero">
+    <div class="hero-k">Портфель микро-автоматизаций · событийная и агрегатная модель</div>
+    <div class="hero-q">Успевает ли автор провести идею от заявки до передачи за 12 месяцев?</div>
+    <div class="passport">
+      <div class="pv-main">
+        <div class="pv-k" id="p_label">—</div>
+        <div class="pv-v" id="p_value">—</div>
+        <div class="pv-s" id="p_state">—</div>
+      </div>
+      <div class="pv-facts" id="p_facts"></div>
+      <div class="pv-bottle" id="p_bottle"></div>
+    </div>
+    <div class="pv-flow" id="p_flow"></div>
+    <div class="hero-note">Данные — нормативы ВКР; допущения помечены в отчёте. Расчёт — те же уравнения, что в Excel.</div>
+  </div>
+
   <div class="grid">
     <div>
       <div class="card">
-        <h2>Параметры портфеля</h2>
-        <div class="field"><label>Поток идей λ₀, идей/мес</label><input id="p_lam" type="number" value="1.4167" step="0.01" min="0.01"></div>
-        <div class="field"><label>Рост потока g (0,30 = +30%)</label><input id="p_g" type="number" value="0" step="0.05" min="0" max="3"></div>
-        <div class="field"><label>Часы автора, ч/мес</label><input id="p_ha" type="number" value="74" step="1" min="1"></div>
-        <div class="field"><label>Часы владельца портфеля, ч/мес</label><input id="p_hp" type="number" value="14" step="1" min="0"></div>
-        <div class="field"><label>Часы ИТ-куратора, ч/мес</label><input id="p_hi" type="number" value="10" step="1" min="0"></div>
-        <div class="field"><label>Часы владельца данных, ч/мес</label><input id="p_hd" type="number" value="5" step="1" min="0"></div>
-        <div class="field"><label>Доля зоны A</label><input id="p_za" type="number" value="0.55" step="0.01" min="0" max="1"></div>
-        <div class="field"><label>Доля зоны B</label><input id="p_zb" type="number" value="0.30" step="0.01" min="0" max="1"></div>
-        <div class="field"><label>Доля зоны C</label><input id="p_zc" type="number" value="0.13" step="0.01" min="0" max="1"></div>
-        <div class="field"><label>Доля зоны D</label><input id="p_zd" type="number" value="0.02" step="0.01" min="0" max="1"></div>
-        <div class="field"><label>Возвраты с G2, r₂</label><input id="p_r2" type="number" value="0.20" step="0.01" min="0" max="0.9"></div>
-        <div class="field"><label>Возвраты с G3, r₃</label><input id="p_r3" type="number" value="0.10" step="0.01" min="0" max="0.9"></div>
-        <div class="field"><label>Доработка, доля прототипа q</label><input id="p_q" type="number" value="0.35" step="0.05" min="0" max="1"></div>
-        <div class="field"><label>Автоматизация прототипа a</label><input id="p_auto" type="number" value="0" step="0.05" min="0" max="0.9"></div>
+        <h2>Что можно менять</h2>
+        <div class="field big"><label for="p_year">Новых идей за год</label>
+          <input id="p_year" type="number" value="17" step="1" min="1"></div>
+        <div class="field big"><label for="p_ha">Часов автора в месяц, H<sub>A</sub></label>
+          <input id="p_ha" type="number" value="74" step="1" min="1"></div>
         <div class="btnrow">
-          <button data-preset="pbase">База</button>
-          <button data-preset="pgrowth">+30%</button>
-          <button data-preset="pauto">+30% и авто</button>
+          <button data-preset="pbase">Как сейчас</button>
+          <button data-preset="pgrowth">Идей на 30% больше</button>
+          <button data-preset="pauto">То же + автоматизация</button>
         </div>
-        <div class="hint">Горизонт 36 мес. Баланс часов — шаг 1 мес.; SLA и время цикла — событийная модель, 80 прогонов по 1/8 мес. Расчёт идёт сразу при вводе.</div>
+        <details>
+          <summary>Ещё параметры: часы других ролей, зоны, возвраты</summary>
+          <div class="grp">Поток идей</div>
+          <div class="field"><label for="p_lam">Идей в месяц, λ₀ = год / 12</label>
+            <input id="p_lam" type="number" value="1.4167" step="0.01" min="0.01" readonly></div>
+          <div class="field"><label for="p_g">Рост потока, g (0,30 = +30%)</label>
+            <input id="p_g" type="number" value="0" step="0.05" min="0" max="3"></div>
+          <div class="grp">Часы других ролей, ч/мес</div>
+          <div class="field"><label for="p_hp">Владелец портфеля</label>
+            <input id="p_hp" type="number" value="14" step="1" min="0"></div>
+          <div class="field"><label for="p_hi">ИТ-куратор</label>
+            <input id="p_hi" type="number" value="10" step="1" min="0"></div>
+          <div class="field"><label for="p_hd">Владелец данных</label>
+            <input id="p_hd" type="number" value="5" step="1" min="0"></div>
+          <div class="grp">Состав портфеля по зонам</div>
+          <div class="field"><label for="p_za">Зона A — до 20 ч прототипа</label>
+            <input id="p_za" type="number" value="0.55" step="0.01" min="0" max="1"></div>
+          <div class="field"><label for="p_zb">Зона B — до 50 ч</label>
+            <input id="p_zb" type="number" value="0.30" step="0.01" min="0" max="1"></div>
+          <div class="field"><label for="p_zc">Зона C — свыше 50 ч</label>
+            <input id="p_zc" type="number" value="0.13" step="0.01" min="0" max="1"></div>
+          <div class="field"><label for="p_zd">Зона D — не автоматизируется</label>
+            <input id="p_zd" type="number" value="0.02" step="0.01" min="0" max="1"></div>
+          <div class="grp">Возвраты и доработка</div>
+          <div class="field"><label for="p_r2">Возвраты с G2, r₂</label>
+            <input id="p_r2" type="number" value="0.20" step="0.01" min="0" max="0.9"></div>
+          <div class="field"><label for="p_r3">Возвраты с G3, r₃</label>
+            <input id="p_r3" type="number" value="0.10" step="0.01" min="0" max="0.9"></div>
+          <div class="field"><label for="p_q">Доработка, доля прототипа q</label>
+            <input id="p_q" type="number" value="0.35" step="0.05" min="0" max="1"></div>
+          <div class="field"><label for="p_auto">Автоматизация прототипа, a</label>
+            <input id="p_auto" type="number" value="0" step="0.05" min="0" max="0.9"></div>
+          <div class="hint">Возврат G2/G3 отправляет идею назад в прототип и добавляет
+            q = 35% его часов. a сокращает часы прототипа на эту долю.</div>
+        </details>
+        <div class="hint">Горизонт 36 мес. Баланс часов — шаг 1 мес., SLA и время цикла —
+          событийная модель, 80 прогонов. Расчёт идёт сразу при вводе.</div>
       </div>
       <div class="card">
-        <h2>Проверка</h2>
+        <h2>Проверка расчёта</h2>
         <div class="checks" id="p_checks"></div>
       </div>
     </div>
 
     <div>
       <div class="card">
-        <h2>Результат</h2>
+        <h2>Ответ в числах</h2>
         <div class="kpi" id="p_kpi"></div>
       </div>
       <div class="card">
@@ -342,14 +423,14 @@ function calcQueue() {
   const tbody = $("q_norm").querySelector("tbody");
 
   if (r.error) { kpi.innerHTML = `<div class="box"><div class="v bad">${r.error}</div></div>`;
-    pvSet("queue", {label: "Очередь", value: "—", state: r.error, bad: true, facts: [], bottle: "Проверьте параметры."});
+    pvSet("queue", {label: "Ожидание в очереди", value: "—", state: r.error, bad: true, facts: [], bottle: "Проверьте параметры."});
     return; }
   if (r.unstable) {
     kpi.innerHTML = `<div class="box"><div class="v bad">ρ = ${r.rho.toFixed(2)} ≥ 1</div>
       <div class="l">Очередь неограниченно растёт: система нестабильна</div></div>`;
     checks.innerHTML = `<div><span>Условие стационарности</span><span class="bad">нарушено</span></div>`;
     pvSet("queue", {
-      label: `Очередь · M/M/${s}${K > 0 ? "/K" : ""}`,
+      label: "Ожидание в очереди · очередь не ограничена",
       value: `ρ = ${fmt(r.rho, 2)}`,
       state: "Система перегружена: очередь растёт без предела",
       bad: true,
@@ -365,9 +446,9 @@ function calcQueue() {
     <div class="box"><div class="v">${fmt(r.Lq, 3)}</div><div class="l">Машин в очереди Lq</div></div>
     <div class="box"><div class="v">${fmt(r.Wq, 2)}</div><div class="l">Ожидание Wq, мин</div></div>
     <div class="box"><div class="v">${fmt(r.W, 2)}</div><div class="l">В системе W, мин</div></div>
-    <div class="box"><div class="v">${(r.Pgt3 * 100).toFixed(1)}%</div><div class="l">P(машин больше 3)</div></div>
+    <div class="box"><div class="v">${fmt(r.Pgt3 * 100, 1)}%</div><div class="l">P(машин больше 3)</div></div>
     ${K > 0 ? `<div class="box"><div class="v">${fmt(r.loss, 2)}</div><div class="l">Потери, машин/ч</div></div>
-      <div class="box"><div class="v">${(r.PK * 100).toFixed(1)}%</div><div class="l">Доля отказов P<sub>K</sub></div></div>` : ""}`;
+      <div class="box"><div class="v">${fmt(r.PK * 100, 1)}%</div><div class="l">Доля отказов P<sub>K</sub></div></div>` : ""}`;
 
   const n = Math.min(10, r.P.length - 1);
   const vals = r.P.slice(0, n + 1);
@@ -636,37 +717,23 @@ function lineChart(series, opts = {}) {
   return g;
 }
 
-/* ---------------- паспорт модели ---------------- */
-const PV = {tab: "queue", data: {}, flow: {}};
-
-function pvRender(o) {
-  $("pv_label").textContent = o.label;
-  const v = $("pv_value");
+/* ---------------- паспорт модели: у каждой вкладки свой ---------------- */
+function pvRender(pre, o) {
+  $(pre + "_label").textContent = o.label;
+  const v = $(pre + "_value");
   v.textContent = o.value;
   v.className = "pv-v" + (o.bad ? " bad" : "");
-  const st = $("pv_state");
+  const st = $(pre + "_state");
   st.textContent = o.state;
   st.className = "pv-s " + (o.bad ? "bad" : "ok");
-  $("pv_facts").innerHTML = (o.facts || []).map(f =>
+  $(pre + "_facts").innerHTML = (o.facts || []).map(f =>
     `<div class="pv-fact"><div class="n">${f[1]}</div><div class="t">${f[0]}</div></div>`).join("");
-  $("pv_bottle").innerHTML = `<b>Что ограничивает</b>${o.bottle}`;
+  $(pre + "_bottle").innerHTML = `<b>Что ограничивает</b>${o.bottle}`;
 }
 
-function pvSet(kind, o) {
-  PV.data[kind] = o;
-  if (PV.tab === kind) pvRender(o);
-}
+function pvSet(kind, o) { pvRender(kind === "port" ? "p" : "q", o); }
 
-function pvFlow(kind, html) {
-  PV.flow[kind] = html;
-  if (PV.tab === kind) $("pv_flow").innerHTML = html;
-}
-
-function pvShow(kind) {
-  PV.tab = kind;
-  if (PV.data[kind]) pvRender(PV.data[kind]);
-  if (PV.flow[kind] !== undefined) $("pv_flow").innerHTML = PV.flow[kind];
-}
+function pvFlow(kind, html) { $(kind === "port" ? "p_flow" : "q_flow").innerHTML = html; }
 
 function pvQueue(r, p) {
   const rho = r.rho;
@@ -687,13 +754,13 @@ function pvQueue(r, p) {
   }
 
   pvSet("queue", {
-    label: `Очередь · M/M/${p.s}${p.K > 0 ? "/K" : ""}`,
+    label: `Среднее ожидание в очереди · M/M/${p.s}${p.K > 0 ? "/K" : ""}`,
     value: `${fmt(r.Wq, 2)} мин`,
     state, bad,
     facts: [
-      ["Загрузка ρ", fmt(rho, 2)],
-      ["В очереди Lq", fmt(r.Lq, 2)],
-      ["В системе L", fmt(r.L, 2)]
+      ["Загрузка банкомата", fmt(rho * 100, 0) + "%"],
+      ["Машин в очереди", fmt(r.Lq, 2)],
+      ["Машин в системе", fmt(r.L, 2)]
     ],
     bottle
   });
@@ -729,14 +796,14 @@ function pvPort(o) {
   }
 
   pvSet("port", {
-    label: `Портфель · ${scen}`,
+    label: `Идеи, закрытые за 12 месяцев · ${scen}`,
     value: `${fmt(o.sl12 * 100, 1)}%`,
     state: bad
       ? `Цель 90% не удерживается (${fmt((0.9 - o.sl12) * 100, 1)} п.п. ниже)`
       : `Цель 90% удерживается с запасом ${fmt((o.sl12 - 0.9) * 100, 1)} п.п.`,
     bad,
     facts: [
-      ["p90 цикла, мес", fmt(o.p90, 2)],
+      ["p90 времени цикла", fmt(o.p90, 2) + " мес"],
       ["Бэклог, идей", fmt(o.backlog, 1)],
       ["Загрузка автора", fmt(o.loadA, 2)]
     ],
@@ -829,13 +896,13 @@ const qPresets = {
   q2k: {lam: 15, tau: 3, s: 2, K: 3}
 };
 const pPresets = {
-  pbase: {lam: 1.4167, g: 0, ha: 74, hp: 14, hi: 10, hd: 5,
+  pbase: {year: 17, lam: 1.4167, g: 0, ha: 74, hp: 14, hi: 10, hd: 5,
           za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
           r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
-  pgrowth: {lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
+  pgrowth: {year: 17, lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
             za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
             r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
-  pauto: {lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
+  pauto: {year: 17, lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
           za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
           r2: 0.20, r3: 0.10, q: 0.35, auto: 0.30}
 };
@@ -844,19 +911,20 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
   $("tab-queue").style.display = t.dataset.tab === "queue" ? "" : "none";
   $("tab-port").style.display = t.dataset.tab === "port" ? "" : "none";
-  if (t.dataset.tab === "port") { calcPort(); pvShow("port"); }
-  else { calcQueue(); pvShow("queue"); }
+  if (t.dataset.tab === "port") calcPort();
+  else calcQueue();
 }));
 
 document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
   const key = b.dataset.preset;
   if (key.startsWith("q")) {
     const p = qPresets[key];
-    $("q_lam").value = p.lam; $("q_tau").value = p.tau; $("q_s").value = p.s; $("q_K").value = p.K;
+    $("q_lam").value = p.lam; $("q_tau").value = p.tau; $("q_s").value = p.s;
+    $("q_K").value = p.K;
     calcQueue();
   } else {
     const p = pPresets[key];
-    $("p_lam").value = p.lam; $("p_g").value = p.g;
+    $("p_year").value = p.year; $("p_lam").value = p.lam; $("p_g").value = p.g;
     $("p_ha").value = p.ha; $("p_hp").value = p.hp;
     $("p_hi").value = p.hi; $("p_hd").value = p.hd;
     $("p_za").value = p.za; $("p_zb").value = p.zb;
@@ -867,6 +935,12 @@ document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("clic
   }
 }));
 
+function syncYear() {
+  const y = Math.max(1, +$("p_year").value || 17);
+  $("p_lam").value = (y / 12).toFixed(4);
+}
+$("p_year").addEventListener("input", syncYear);
+
 document.querySelectorAll("#tab-queue input").forEach(i => i.addEventListener("input", calcQueue));
 let pTimer = null;
 document.querySelectorAll("#tab-port input").forEach(i => i.addEventListener("input", () => {
@@ -876,7 +950,6 @@ document.querySelectorAll("#tab-port input").forEach(i => i.addEventListener("in
 
 calcQueue();
 calcPort();
-pvShow("queue");
 
 /* выбор вкладки и параметров из адреса: ?tab=port&g=0.3 */
 (function boot() {
