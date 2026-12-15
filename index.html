@@ -193,6 +193,9 @@
         <h2>Сколько машин в системе в каждый момент</h2>
         <div id="q_pn"></div>
         <div id="q_chart"></div>
+        <div id="q_lq" style="margin-top:10px"></div>
+        <div class="note" style="margin-top:6px">Кривая Lq(ρ) — средняя очередь для заданного
+          числа каналов s без ограничения мест; красная точка — текущая загрузка ρ.</div>
       </div>
       <div class="card">
         <h2>Если обслуживание не строго случайное</h2>
@@ -300,7 +303,7 @@
       <div class="card">
         <h2>Динамика на 36 месяцев</h2>
         <div id="p_chart"></div>
-        <div class="note" style="margin-top:8px">Разрыв между кривыми — идеи в буферах и в работе. В базе он равен 7,1 идеи: это трубопровод пяти стадий, а не очередь; рост потока увеличивает разрыв.</div>
+        <div class="note" style="margin-top:8px">Разрыв между кривыми — идеи в буферах и в работе по агрегатной модели. В базе он равен 7,2 идеи (7,1 в буферах и 0,1 в работе): это трубопровод пяти стадий, а не очередь DES; рост потока увеличивает разрыв.</div>
       </div>
       <div class="card">
         <h2>Баланс часов и мощности</h2>
@@ -425,11 +428,13 @@ function calcQueue() {
   const tbody = $("q_norm").querySelector("tbody");
 
   if (r.error) { kpi.innerHTML = `<div class="box"><div class="v bad">${r.error}</div></div>`;
+    $("q_lq").innerHTML = "";
     pvSet("queue", {label: "Ожидание в очереди", value: "—", state: r.error, bad: true, facts: [], bottle: "Проверьте параметры."});
     return; }
   if (r.unstable) {
     kpi.innerHTML = `<div class="box"><div class="v bad">ρ = ${r.rho.toFixed(2)} ≥ 1</div>
       <div class="l">Очередь неограниченно растёт: система нестабильна</div></div>`;
+    $("q_lq").innerHTML = "";
     checks.innerHTML = `<div><span>Условие стационарности</span><span class="bad">нарушено</span></div>`;
     pvSet("queue", {
       label: "Ожидание в очереди · очередь не ограничена",
@@ -457,6 +462,7 @@ function calcQueue() {
   $("q_pn").innerHTML = `<table><thead><tr>${vals.map((_, i) => `<th>P${i}</th>`).join("")}</tr></thead>
     <tbody><tr>${vals.map(v => `<td>${v.toFixed(4)}</td>`).join("")}</tr></tbody></table>`;
   $("q_chart").innerHTML = barChart(vals, vals.map((_, i) => String(i)));
+  $("q_lq").innerHTML = lqCurve(lam, mu, s);
 
   tbody.innerHTML = [3, 1, 0].map(sig => {
     const m = normalApprox(lam, mu, tau, sig);
@@ -807,7 +813,7 @@ function pvPort(o) {
     facts: [
       ["p90 времени цикла", fmt(o.p90, 2) + " мес"],
       ["Бэклог, идей", fmt(o.backlog, 1)],
-      ["Загрузка автора", fmt(o.loadA, 2)]
+      ["Загрузка: спрос / мощность", fmt(o.loadA, 2)]
     ],
     bottle
   });
@@ -842,7 +848,7 @@ function calcPort() {
     <div class="box"><div class="v">${fmt(des.p50, 2)}</div><div class="l">Медиана цикла, мес</div></div>
     <div class="box"><div class="v">${fmt(des.p90, 2)}</div><div class="l">p90 цикла, мес</div></div>
     <div class="box"><div class="v">${fmt(des.backlog, 1)}</div><div class="l">Бэклог (DES), идей</div></div>
-    <div class="box"><div class="v ${loadA > 0.9 ? "bad" : "ok"}">${fmt(loadA, 2)}</div><div class="l">Загрузка автора</div></div>
+    <div class="box"><div class="v ${loadA > 0.9 ? "bad" : "ok"}">${fmt(loadA, 2)}</div><div class="l">Загрузка автора: спрос / мощность</div></div>
     <div class="box"><div class="v">${fmt(w.total, 1)}</div><div class="l">Часов на идею</div></div>
     <div class="box"><div class="v">${fmt(capA, 2)}</div><div class="l">Мощность, идей/мес</div></div>`;
 
