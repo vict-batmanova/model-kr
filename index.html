@@ -239,6 +239,8 @@
         <h2>Что можно менять</h2>
         <div class="field big"><label for="p_year">Новых идей за год</label>
           <input id="p_year" type="number" value="17" step="1" min="1"></div>
+        <div class="field big"><label for="p_gp">Рост потока идей, %</label>
+          <input id="p_gp" type="number" value="0" step="5" min="0" max="300"></div>
         <div class="field big"><label for="p_ha">Часов автора в месяц, H<sub>A</sub></label>
           <input id="p_ha" type="number" value="74" step="1" min="1"></div>
         <div class="btnrow">
@@ -251,8 +253,8 @@
           <div class="grp">Поток идей</div>
           <div class="field"><label for="p_lam">Идей в месяц, λ₀ = год / 12</label>
             <input id="p_lam" type="number" value="1.4167" step="0.01" min="0.01" readonly></div>
-          <div class="field"><label for="p_g">Рост потока, g (0,30 = +30%)</label>
-            <input id="p_g" type="number" value="0" step="0.05" min="0" max="3"></div>
+          <div class="field"><label for="p_g">Рост потока, g = % / 100</label>
+            <input id="p_g" type="number" value="0" step="0.05" min="0" max="3" readonly></div>
           <div class="grp">Часы других ролей, ч/мес</div>
           <div class="field"><label for="p_hp">Владелец портфеля</label>
             <input id="p_hp" type="number" value="14" step="1" min="0"></div>
@@ -896,13 +898,13 @@ const qPresets = {
   q2k: {lam: 15, tau: 3, s: 2, K: 3}
 };
 const pPresets = {
-  pbase: {year: 17, lam: 1.4167, g: 0, ha: 74, hp: 14, hi: 10, hd: 5,
+  pbase: {year: 17, lam: 1.4167, gp: 0, g: 0, ha: 74, hp: 14, hi: 10, hd: 5,
           za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
           r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
-  pgrowth: {year: 17, lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
+  pgrowth: {year: 17, lam: 1.4167, gp: 30, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
             za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
             r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
-  pauto: {year: 17, lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
+  pauto: {year: 17, lam: 1.4167, gp: 30, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
           za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
           r2: 0.20, r3: 0.10, q: 0.35, auto: 0.30}
 };
@@ -924,7 +926,8 @@ document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("clic
     calcQueue();
   } else {
     const p = pPresets[key];
-    $("p_year").value = p.year; $("p_lam").value = p.lam; $("p_g").value = p.g;
+    $("p_year").value = p.year; $("p_lam").value = p.lam;
+    $("p_gp").value = p.gp; $("p_g").value = p.g;
     $("p_ha").value = p.ha; $("p_hp").value = p.hp;
     $("p_hi").value = p.hi; $("p_hd").value = p.hd;
     $("p_za").value = p.za; $("p_zb").value = p.zb;
@@ -939,7 +942,12 @@ function syncYear() {
   const y = Math.max(1, +$("p_year").value || 17);
   $("p_lam").value = (y / 12).toFixed(4);
 }
+function syncGrowth() {
+  const pct = Math.max(0, +$("p_gp").value || 0);
+  $("p_g").value = (pct / 100).toFixed(2);
+}
 $("p_year").addEventListener("input", syncYear);
+$("p_gp").addEventListener("input", syncGrowth);
 
 document.querySelectorAll("#tab-queue input").forEach(i => i.addEventListener("input", calcQueue));
 let pTimer = null;
@@ -960,7 +968,9 @@ calcPort();
     if (el) el.click();
   }
   if (qs.get("g") !== null) {
-    $("p_g").value = qs.get("g");
+    const g = +qs.get("g");
+    $("p_g").value = g;
+    $("p_gp").value = Math.round(g * 100);
     calcPort();
   }
   const map = {lam: "q_lam", tau: "q_tau", s: "q_s", K: "q_K", sigma: "q_sigma"};
