@@ -311,7 +311,7 @@
           <thead><tr><th>Роль</th><th>Часы на идею</th><th>ч/мес</th><th>Идей/мес</th><th>Загрузка</th></tr></thead>
           <tbody></tbody>
         </table>
-        <div class="note" style="margin-top:8px">Для автора спрос включает возвраты: w<sub>A</sub>·(1 + (r₂+r₃)·q).</div>
+        <div class="note" style="margin-top:8px">Для автора спрос включает возвраты только по часам прототипа: W<sub>A</sub> + w(A,2)·(r₂+r₃)·q, где W<sub>A</sub> = Σ<sub>s</sub> w(A,s).</div>
       </div>
       <div class="card">
         <h2>Сценарии</h2>
@@ -325,7 +325,7 @@
         <h2>Как это считается</h2>
         <details><summary>Уравнения модели</summary>
           <p class="note">Трудоёмкость: w = Σ<sub>z</sub> share<sub>z</sub> · Σ<sub>s</sub> w(z,s), где z — зона A–D, s — стадия 0–4.</p>
-          <p class="note">Мощность: Cap = H<sub>A</sub> / (w<sub>A</sub> · (1 + (r₂+r₃)·q)), идей/мес. Возврат G2/G3 возвращает идею в прототип и добавляет q = 35% его часов.</p>
+          <p class="note">Мощность: Cap<sub>s</sub> = H<sub>A</sub> / W<sub>A</sub> при s ≠ 2 и Cap<sub>2</sub> = H<sub>A</sub> / (W<sub>A</sub> + w(A,2)·(r₂+r₃)·q), идей/мес, где W<sub>A</sub> = Σ<sub>s</sub> w(A,s), w(A,2) — часы прототипа. Возврат G2/G3 возвращает идею в прототип и добавляет q = 35% его часов.</p>
           <p class="note">Баланс: B′ = u − st; W′ = st − out; st = min(B, Cap); out = min(W/τ, Cap, W).</p>
           <p class="note">SLA12 — доля идей когорты 12–24 мес., закрытых не позже 12 мес. после входа. Очереди к ролям и возвраты моделируются событиями, поэтому SLA берётся из DES, а не из детерминированного баланса.</p>
         </details>
@@ -556,7 +556,8 @@ function pSD(p) {
   const wA = pStageHours(mix, p.auto);
   const rf = 1 + (p.r2 + p.r3) * p.q;
   const total = wA.reduce((a, b) => a + b, 0);
-  const cap = wA.map((h, s) => h > 0 ? p.hA / (total * (s === 2 ? rf : 1)) : Infinity);
+  const wEff = total + wA[2] * (rf - 1);
+  const cap = wA.map((h, s) => h > 0 ? p.hA / (s === 2 ? wEff : total) : Infinity);
   let B = [0, 0, 0, 0, 0], W = [0, 0, 0, 0, 0], closed = 0;
   const rows = [];
   let arrived = 0, maxErr = 0;
@@ -839,8 +840,10 @@ function calcPort() {
   };
   const mix = pMix(p), w = pWork(mix, p.auto);
   const rf = 1 + (p.r2 + p.r3) * p.q;
+  const wA = pStageHours(mix, p.auto);
+  const demandA = w.A + wA[2] * (rf - 1);
   const sd = pSD(p), des = pDES(p, 80);
-  const capA = w.A * rf > 0 ? p.hA / (w.A * rf) : Infinity;
+  const capA = demandA > 0 ? p.hA / demandA : Infinity;
   const loadA = capA > 0 ? sd.lam / capA : Infinity;
 
   $("p_kpi").innerHTML = `
@@ -858,7 +861,7 @@ function calcPort() {
   ]);
 
   const roleRows = P_ROLES.map(r => {
-    const demand = r === "A" ? w[r] * rf : w[r];
+    const demand = r === "A" ? demandA : w[r];
     const cap = demand > 0 ? p["h" + r] / demand : Infinity;
     const load = cap > 0 && Number.isFinite(cap) ? sd.lam / cap : 0;
     return {r, demand, cap, load};
