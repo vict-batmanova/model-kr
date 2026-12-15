@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231f6feb%27/%3E%3Cpath d=%27M7 22 L13 14 L18 18 L25 9%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<title>Модель: очередь к банкомату и портфель микро-автоматизаций</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1b2430; --muted:#5f6b7a;
+    --line:#dfe4ea; --accent:#1f6feb; --accent2:#0f9d58; --warn:#c0392b;
+    --soft:#eef3fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px 0}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .tabs{display:flex;gap:6px;margin-bottom:-1px}
+  .tab{border:1px solid var(--line);border-bottom:none;background:#eef1f5;
+       padding:9px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-size:14px;color:var(--muted)}
+  .tab.active{background:#fff;color:var(--ink);font-weight:600}
+  main{padding:22px 24px 40px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em}
+  .field{display:grid;grid-template-columns:1fr 108px;gap:10px;align-items:center;margin:7px 0}
+  .field label{font-size:13.5px;color:var(--muted)}
+  input[type=number],select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;
+       font:14px/1.2 inherit;text-align:right;background:#fbfcfe;width:100%}
+  input[type=number]:focus,select:focus{outline:2px solid #bcd3f7;border-color:var(--accent)}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;
+         font:13.5px inherit;cursor:pointer}
+  button:hover{background:var(--soft)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:#1a5fd0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--muted);font-weight:600;font-size:12.5px;border-bottom:1px solid #c9d2dd}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi .box{background:var(--soft);border-radius:9px;padding:10px 12px}
+  .kpi .v{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .ok{color:var(--accent2)} .bad{color:var(--warn)}
+  .checks{font-size:13px}
+  .checks div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .note{font-size:12.5px;color:var(--muted)}
+  .chart{width:100%;height:auto;display:block}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-size:13.5px;color:var(--accent)}
+  code{background:#f0f3f7;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* паспорт модели: вердикт, три числа, узкое место */
+  .passport{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin:12px 0 10px}
+  .pv-main{background:var(--soft);border:1px solid #d3e0f5;border-radius:11px;
+           padding:9px 14px 10px;min-width:246px}
+  .pv-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+        color:var(--muted);font-weight:700}
+  .pv-v{font-size:33px;line-height:1.08;font-weight:700;margin:2px 0 1px;
+        font-variant-numeric:tabular-nums}
+  .pv-v.bad{color:var(--warn)}
+  .pv-s{font-size:12.5px;font-weight:600;line-height:1.3}
+  .pv-s.ok{color:var(--accent2)}
+  .pv-s.bad{color:var(--warn)}
+  .pv-facts{display:grid;grid-template-columns:repeat(3,minmax(88px,1fr));gap:8px;
+            flex:1 1 300px}
+  .pv-fact{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+  .pv-fact .n{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
+  .pv-fact .t{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .pv-bottle{flex:1 1 230px;background:#fff;border:1px solid var(--line);border-radius:9px;
+             padding:8px 12px;font-size:12.5px;line-height:1.35;color:#33404f}
+  .pv-bottle b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+               color:var(--muted);margin-bottom:3px}
+  .pv-flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 14px;
+           font-size:11.5px;color:#33404f}
+  .pv-node{border:1px solid #cfdcee;background:#fff;border-radius:7px;padding:3px 8px;
+           white-space:nowrap}
+  .pv-node.gate{background:#eef4ff;border-color:#b9d0f0;font-weight:600}
+  .pv-node.out{background:#eaf7ef;border-color:#bfe3cd;font-weight:600}
+  .pv-arrow{color:#93a1b1}
+  @media(max-width:640px){
+    .pv-v{font-size:27px}
+    .pv-facts{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Имитационная модель: очередь и портфель микро-автоматизаций</h1>
+    <div class="sub">Одна страница — две модели. Слева параметры, справа расчёт; вердикт наверху меняется вместе с ними.</div>
+    <div class="passport">
+      <div class="pv-main">
+        <div class="pv-k" id="pv_label">—</div>
+        <div class="pv-v" id="pv_value">—</div>
+        <div class="pv-s" id="pv_state">—</div>
+      </div>
+      <div class="pv-facts" id="pv_facts"></div>
+      <div class="pv-bottle" id="pv_bottle"></div>
+    </div>
+    <div class="pv-flow" id="pv_flow"></div>
+    <div class="tabs">
+      <div class="tab active" data-tab="queue">Очередь (СМО)</div>
+      <div class="tab" data-tab="port">Портфель (СД)</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- ===================== ОЧЕРЕДЬ ===================== -->
+<section id="tab-queue">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Параметры</h2>
+        <div class="field"><label>Интенсивность потока λ, машин/ч</label><input id="q_lam" type="number" value="15" step="0.1" min="0.1"></div>
+        <div class="field"><label>Время обслуживания τ, мин</label><input id="q_tau" type="number" value="3" step="0.1" min="0.1"></div>
+        <div class="field"><label>Число каналов s</label><input id="q_s" type="number" value="1" step="1" min="1" max="12"></div>
+        <div class="field"><label>Мест в системе K (0 = без ограничения)</label><input id="q_K" type="number" value="0" step="1" min="0"></div>
+        <div class="field"><label>Разброс обслуживания σ, мин</label><input id="q_sigma" type="number" value="3" step="0.1" min="0"></div>
+        <div class="btnrow">
+          <button data-preset="q1">1 банкомат</button>
+          <button data-preset="q1k">1, 3 места</button>
+          <button data-preset="q2">2 банкомата</button>
+          <button data-preset="q2k">2, 3 места</button>
+        </div>
+        <div class="hint">Единицы: λ — машины в час, τ и σ — минуты. Ограничение K считает и обслуживаемую машину. Расчёт идёт сразу при вводе — кнопки «Рассчитать» нет.</div>
+      </div>
+      <div class="card">
+        <h2>Проверка</h2>
+        <div class="checks" id="q_checks"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Результат</h2>
+        <div class="kpi" id="q_kpi"></div>
+      </div>
+      <div class="card">
+        <h2>Распределение числа машин P<sub>n</sub></h2>
+        <div id="q_pn"></div>
+        <div id="q_chart"></div>
+      </div>
+      <div class="card">
+        <h2>Нормальное обслуживание (аппроксимация Полачека–Хинчина)</h2>
+        <table id="q_norm">
+          <thead><tr><th>σ, мин</th><th>c = σ/τ</th><th>Lq</th><th>L</th><th>Wq, мин</th><th>W, мин</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="note" style="margin-top:8px">Формула: Lq = ρ²(1+c²) / (2(1−ρ)); при c = 1 совпадает с M/M/1, при c = 0 очередь минимальна.</div>
+      </div>
+      <div class="card">
+        <h2>Как это считается</h2>
+        <details><summary>Формулы и допущения</summary>
+          <p class="note">M/M/1: P₀ = 1−ρ, L = ρ/(1−ρ), Lq = ρ²/(1−ρ), W = L/λ, Wq = Lq/λ, P<sub>n</sub> = P₀ρ<sup>n</sup>.</p>
+          <p class="note">M/M/s и M/M/s/K: веса a<sub>n</sub> = a<sup>n</sup>/n! при n ≤ s и a<sup>n</sup>/(s!·s<sup>n−s</sup>) при n &gt; s, где a = λ/μ; P<sub>n</sub> = a<sub>n</sub>/Σa. Потери = λ·P<sub>K</sub>, λ<sub>эфф</sub> = λ(1−P<sub>K</sub>), W = L/λ<sub>эфф</sub>.</p>
+          <p class="note">Поток — пуассоновский, обслуживание — экспоненциальное; стационарный режим. При ρ ≥ 1 очередь неограниченно растёт.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ПОРТФЕЛЬ ===================== -->
+<section id="tab-port" style="display:none">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Параметры портфеля</h2>
+        <div class="field"><label>Поток идей λ₀, идей/мес</label><input id="p_lam" type="number" value="1.4167" step="0.01" min="0.01"></div>
+        <div class="field"><label>Рост потока g (0,30 = +30%)</label><input id="p_g" type="number" value="0" step="0.05" min="0" max="3"></div>
+        <div class="field"><label>Часы автора, ч/мес</label><input id="p_ha" type="number" value="74" step="1" min="1"></div>
+        <div class="field"><label>Часы владельца портфеля, ч/мес</label><input id="p_hp" type="number" value="14" step="1" min="0"></div>
+        <div class="field"><label>Часы ИТ-куратора, ч/мес</label><input id="p_hi" type="number" value="10" step="1" min="0"></div>
+        <div class="field"><label>Часы владельца данных, ч/мес</label><input id="p_hd" type="number" value="5" step="1" min="0"></div>
+        <div class="field"><label>Доля зоны A</label><input id="p_za" type="number" value="0.55" step="0.01" min="0" max="1"></div>
+        <div class="field"><label>Доля зоны B</label><input id="p_zb" type="number" value="0.30" step="0.01" min="0" max="1"></div>
+        <div class="field"><label>Доля зоны C</label><input id="p_zc" type="number" value="0.13" step="0.01" min="0" max="1"></div>
+        <div class="field"><label>Доля зоны D</label><input id="p_zd" type="number" value="0.02" step="0.01" min="0" max="1"></div>
+        <div class="field"><label>Возвраты с G2, r₂</label><input id="p_r2" type="number" value="0.20" step="0.01" min="0" max="0.9"></div>
+        <div class="field"><label>Возвраты с G3, r₃</label><input id="p_r3" type="number" value="0.10" step="0.01" min="0" max="0.9"></div>
+        <div class="field"><label>Доработка, доля прототипа q</label><input id="p_q" type="number" value="0.35" step="0.05" min="0" max="1"></div>
+        <div class="field"><label>Автоматизация прототипа a</label><input id="p_auto" type="number" value="0" step="0.05" min="0" max="0.9"></div>
+        <div class="btnrow">
+          <button data-preset="pbase">База</button>
+          <button data-preset="pgrowth">+30%</button>
+          <button data-preset="pauto">+30% и авто</button>
+        </div>
+        <div class="hint">Горизонт 36 мес. Баланс часов — шаг 1 мес.; SLA и время цикла — событийная модель, 80 прогонов по 1/8 мес. Расчёт идёт сразу при вводе.</div>
+      </div>
+      <div class="card">
+        <h2>Проверка</h2>
+        <div class="checks" id="p_checks"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Результат</h2>
+        <div class="kpi" id="p_kpi"></div>
+      </div>
+      <div class="card">
+        <h2>Динамика на 36 месяцев</h2>
+        <div id="p_chart"></div>
+        <div class="note" style="margin-top:8px">Разрыв между кривыми — идеи в буферах и в работе. В базе он равен 7,1 идеи: это трубопровод пяти стадий, а не очередь; рост потока увеличивает разрыв.</div>
+      </div>
+      <div class="card">
+        <h2>Баланс часов и мощности</h2>
+        <table id="p_roles">
+          <thead><tr><th>Роль</th><th>Часы на идею</th><th>ч/мес</th><th>Идей/мес</th><th>Загрузка</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="note" style="margin-top:8px">Для автора спрос включает возвраты: w<sub>A</sub>·(1 + (r₂+r₃)·q).</div>
+      </div>
+      <div class="card">
+        <h2>Сценарии</h2>
+        <table id="p_scen">
+          <thead><tr><th>Сценарий</th><th>Часов на идею</th><th>SLA12, %</th><th>p90, мес</th><th>Бэклог</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="note" style="margin-top:8px">Опорные сценарии пересчитываются при тех же параметрах, но с g = 0,30 и a = 0,30; 80 прогонов, как и в основном расчёте.</div>
+      </div>
+      <div class="card">
+        <h2>Как это считается</h2>
+        <details><summary>Уравнения модели</summary>
+          <p class="note">Трудоёмкость: w = Σ<sub>z</sub> share<sub>z</sub> · Σ<sub>s</sub> w(z,s), где z — зона A–D, s — стадия 0–4.</p>
+          <p class="note">Мощность: Cap = H<sub>A</sub> / (w<sub>A</sub> · (1 + (r₂+r₃)·q)), идей/мес. Возврат G2/G3 возвращает идею в прототип и добавляет q = 35% его часов.</p>
+          <p class="note">Баланс: B′ = u − st; W′ = st − out; st = min(B, Cap); out = min(W/τ, Cap, W).</p>
+          <p class="note">SLA12 — доля идей когорты 12–24 мес., закрытых не позже 12 мес. после входа. Очереди к ролям и возвраты моделируются событиями, поэтому SLA берётся из DES, а не из детерминированного баланса.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 2) => (Number.isFinite(x) ? x.toLocaleString("ru-RU",
+  {minimumFractionDigits: d, maximumFractionDigits: d}) : "—");
+
+/* ---------------- СМО ---------------- */
+function queueMetrics(lam, mu, s, K) {
+  const a = lam / mu, rho = a / s;
+  if (!(lam > 0) || !(mu > 0) || s < 1) return {error: "Проверьте λ, τ и s"};
+  if (K === 0 && rho >= 1) return {unstable: true, rho};
+  if (K > 0 && K < s) return {error: "K не может быть меньше s"};
+  const N = K > 0 ? K : Math.max(400, Math.ceil(s * 160));
+  const w = [1];
+  for (let n = 1; n <= N; n++) w.push(n <= s ? w[n - 1] * a / n : w[n - 1] * a / s);
+  const sum = w.reduce((x, y) => x + y, 0);
+  const P = w.map(x => x / sum);
+  const L = P.reduce((acc, p, n) => acc + n * p, 0);
+  const Lq = P.reduce((acc, p, n) => acc + Math.max(n - s, 0) * p, 0);
+  const PK = K > 0 ? P[K] : 0;
+  const lamEff = lam * (1 - PK);
+  return {
+    a, rho, P, L, Lq, PK, lamEff, loss: lam * PK,
+    rhoEff: lamEff / (s * mu),
+    W: L / lamEff * 60, Wq: Lq / lamEff * 60,
+    Pgt3: 1 - P.slice(0, 4).reduce((x, y) => x + y, 0)
+  };
+}
+
+function normalApprox(lam, mu, tau, sigma) {
+  const rho = lam / mu, c = sigma / tau;
+  const Lq = rho * rho * (1 + c * c) / (2 * (1 - rho));
+  return {c, Lq, L: Lq + rho, Wq: Lq / lam * 60, W: (Lq + rho) / lam * 60};
+}
+
+function barChart(values, labels, opts = {}) {
+  const W = 640, H = 220, pad = 34, bw = (W - 2 * pad) / values.length;
+  const max = Math.max(...values, 1e-9);
+  let g = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">`;
+  g += `<line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#c9d2dd"/>`;
+  values.forEach((v, i) => {
+    const h = (H - 2 * pad) * v / max;
+    const x = pad + i * bw + bw * 0.12, y = H - pad - h;
+    g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${h.toFixed(1)}"
+          fill="${opts.color || "#1f6feb"}" rx="2"><title>${labels[i]}: ${(v).toFixed(4)}</title></rect>`;
+    if (i % 2 === 0) g += `<text x="${(x + bw * 0.38).toFixed(1)}" y="${H - pad + 14}" font-size="10"
+          text-anchor="middle" fill="#5f6b7a">${labels[i]}</text>`;
+  });
+  g += `</svg>`;
+  return g;
+}
+
+function lqCurve(lam, mu, s) {
+  const W = 640, H = 240, pad = 40;
+  const rmax = 0.95, pts = [];
+  for (let i = 1; i <= 60; i++) {
+    const r = rmax * i / 60, a = r * s;
+    const m = queueMetrics(a * mu, mu, s, 0);
+    if (m.Lq !== undefined && m.Lq < 40) pts.push([r, m.Lq]);
+  }
+  const maxY = Math.min(40, Math.max(...pts.map(p => p[1]), 1));
+  const X = r => pad + (W - 2 * pad) * r / rmax;
+  const Y = y => H - pad - (H - 2 * pad) * Math.min(y, maxY) / maxY;
+  let d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+  const rhoNow = lam / (s * mu);
+  const mNow = queueMetrics(lam, mu, s, 0);
+  let g = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">`;
+  g += `<line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#c9d2dd"/>`;
+  g += `<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#c9d2dd"/>`;
+  g += `<path d="${d}" fill="none" stroke="#1f6feb" stroke-width="2"/>`;
+  if (mNow.Lq !== undefined && mNow.Lq < 40) {
+    g += `<circle cx="${X(rhoNow)}" cy="${Y(mNow.Lq)}" r="4" fill="#c0392b"/>`;
+    g += `<text x="${X(rhoNow) - 8}" y="${Y(mNow.Lq) - 8}" font-size="11" text-anchor="end" fill="#c0392b">
+          ρ=${rhoNow.toFixed(2)}; Lq=${mNow.Lq.toFixed(2)}</text>`;
+  }
+  g += `<text x="${W / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#5f6b7a">ρ = λ/(s·μ)</text>`;
+  g += `<text x="12" y="${pad - 10}" font-size="11" fill="#5f6b7a">Lq</text>`;
+  g += `</svg>`;
+  return g;
+}
+
+function calcQueue() {
+  const lam = +$("q_lam").value, tau = +$("q_tau").value;
+  const s = Math.max(1, Math.round(+$("q_s").value));
+  const K = Math.max(0, Math.round(+$("q_K").value));
+  const sigma = +$("q_sigma").value;
+  const mu = 60 / tau;
+  const r = queueMetrics(lam, mu, s, K);
+
+  const kpi = $("q_kpi"), checks = $("q_checks");
+  const tbody = $("q_norm").querySelector("tbody");
+
+  if (r.error) { kpi.innerHTML = `<div class="box"><div class="v bad">${r.error}</div></div>`;
+    pvSet("queue", {label: "Очередь", value: "—", state: r.error, bad: true, facts: [], bottle: "Проверьте параметры."});
+    return; }
+  if (r.unstable) {
+    kpi.innerHTML = `<div class="box"><div class="v bad">ρ = ${r.rho.toFixed(2)} ≥ 1</div>
+      <div class="l">Очередь неограниченно растёт: система нестабильна</div></div>`;
+    checks.innerHTML = `<div><span>Условие стационарности</span><span class="bad">нарушено</span></div>`;
+    pvSet("queue", {
+      label: `Очередь · M/M/${s}${K > 0 ? "/K" : ""}`,
+      value: `ρ = ${fmt(r.rho, 2)}`,
+      state: "Система перегружена: очередь растёт без предела",
+      bad: true,
+      facts: [["Поток λ, маш/ч", fmt(lam, 1)], ["Каналов s", String(s)], ["Мощность s·μ, маш/ч", fmt(s * mu, 1)]],
+      bottle: "Спрос выше мощности: нужен ещё канал или меньшее время обслуживания."
+    });
+    return;
+  }
+
+  kpi.innerHTML = `
+    <div class="box"><div class="v">${fmt(r.rho, 3)}</div><div class="l">Загрузка ρ</div></div>
+    <div class="box"><div class="v">${fmt(r.L, 3)}</div><div class="l">Машин в системе L</div></div>
+    <div class="box"><div class="v">${fmt(r.Lq, 3)}</div><div class="l">Машин в очереди Lq</div></div>
+    <div class="box"><div class="v">${fmt(r.Wq, 2)}</div><div class="l">Ожидание Wq, мин</div></div>
+    <div class="box"><div class="v">${fmt(r.W, 2)}</div><div class="l">В системе W, мин</div></div>
+    <div class="box"><div class="v">${(r.Pgt3 * 100).toFixed(1)}%</div><div class="l">P(машин больше 3)</div></div>
+    ${K > 0 ? `<div class="box"><div class="v">${fmt(r.loss, 2)}</div><div class="l">Потери, машин/ч</div></div>
+      <div class="box"><div class="v">${(r.PK * 100).toFixed(1)}%</div><div class="l">Доля отказов P<sub>K</sub></div></div>` : ""}`;
+
+  const n = Math.min(10, r.P.length - 1);
+  const vals = r.P.slice(0, n + 1);
+  $("q_pn").innerHTML = `<table><thead><tr>${vals.map((_, i) => `<th>P${i}</th>`).join("")}</tr></thead>
+    <tbody><tr>${vals.map(v => `<td>${v.toFixed(4)}</td>`).join("")}</tr></tbody></table>`;
+  $("q_chart").innerHTML = barChart(vals, vals.map((_, i) => String(i)));
+
+  tbody.innerHTML = [3, 1, 0].map(sig => {
+    const m = normalApprox(lam, mu, tau, sig);
+    return `<tr><td>${sig}</td><td>${m.c.toFixed(3)}</td><td>${m.Lq.toFixed(3)}</td>
+      <td>${m.L.toFixed(3)}</td><td>${m.Wq.toFixed(2)}</td><td>${m.W.toFixed(2)}</td></tr>`;
+  }).join("");
+
+  const sum = r.P.reduce((x, y) => x + y, 0);
+  const rows = [
+    ["Σ P<sub>n</sub> = 1", sum, Math.abs(sum - 1) < 1e-6],
+    ["L = Lq + ρ<sub>эфф</sub>", r.L - r.Lq - r.lamEff / mu,
+      Math.abs(r.L - r.Lq - r.lamEff / mu) < 1e-6],
+    ["λ<sub>эфф</sub> ≤ λ", r.lamEff, r.lamEff <= lam + 1e-9],
+    ["P<sub>K</sub> = 0 при K = 0", r.PK, K === 0 ? r.PK === 0 : true]
+  ];
+  checks.innerHTML = rows.map(([name, v, ok]) =>
+    `<div><span>${name}</span><span class="${ok ? "ok" : "bad"}">${ok ? "OK" : "проверить: " + fmt(v, 6)}</span></div>`).join("");
+
+  pvQueue(r, {lam, mu, s, K, tau});
+}
+
+function qWord(n) { return n === 1 ? "канал" : (n < 5 ? "канала" : "каналов"); }
+
+/* ---------------- Портфель ---------------- */
+const P_ROLES = ["A", "P", "I", "D"];
+const P_ROLE_NAMES = {A: "Автор инициативы", P: "Владелец портфеля",
+                      I: "ИТ-куратор", D: "Владелец данных"};
+const P_ZONES = {
+  A: {hours: {0: {A: 0.30, P: 0.10},
+              2: {A: 17.0, I: 0.80, D: 0.30},
+              3: {A: 2.0, P: 0.80}, 4: {A: 0.30, I: 0.20}}},
+  B: {hours: {0: {A: 0.30, P: 0.20}, 1: {P: 0.50, I: 0.40},
+              2: {A: 38.0, I: 2.00, D: 0.80},
+              3: {A: 6.0, P: 1.50}, 4: {A: 0.40, I: 0.40}}},
+  C: {hours: {0: {A: 0.50, P: 0.30}, 1: {P: 0.80, I: 0.80},
+              2: {A: 80.0, I: 4.00, D: 2.00},
+              3: {A: 14.0, P: 3.00, D: 1.00}, 4: {A: 0.60, I: 0.60}}},
+  D: {hours: {0: {P: 0.30}}}
+};
+const P_TAU = [0.15, 0.35, 0.9, 1.1, 0.25];
+
+function pRng(seed) {
+  let a = seed | 0;
+  return function () {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const P_ZONE_IDS = ["A", "B", "C", "D"];
+
+function pMix(p) {
+  const raw = {A: p.zA, B: p.zB, C: p.zC, D: p.zD};
+  const sum = P_ZONE_IDS.reduce((s, z) => s + raw[z], 0) || 1;
+  const out = {};
+  P_ZONE_IDS.forEach(z => { out[z] = raw[z] / sum; });
+  return out;
+}
+
+function pWork(mix, auto) {
+  const out = {A: 0, P: 0, I: 0, D: 0};
+  Object.keys(mix).forEach(z => {
+    const stages = P_ZONES[z].hours;
+    Object.keys(stages).forEach(s => {
+      Object.keys(stages[s]).forEach(r => {
+        const k = (+s === 2 && r === "A") ? (1 - auto) : 1;
+        out[r] += mix[z] * stages[s][r] * k;
+      });
+    });
+  });
+  out.total = P_ROLES.reduce((s, r) => s + out[r], 0);
+  return out;
+}
+
+function pStageHours(mix, auto) {
+  const out = [];
+  for (let s = 0; s < 5; s++) {
+    let h = 0;
+    Object.keys(mix).forEach(z => {
+      h += mix[z] * ((P_ZONES[z].hours[s] || {}).A || 0);
+    });
+    out.push(s === 2 ? h * (1 - auto) : h);
+  }
+  return out;
+}
+
+function pSD(p) {
+  const mix = pMix(p), lam = p.lam * (1 + p.g);
+  const wA = pStageHours(mix, p.auto);
+  const rf = 1 + (p.r2 + p.r3) * p.q;
+  const total = wA.reduce((a, b) => a + b, 0);
+  const cap = wA.map((h, s) => h > 0 ? p.hA / (total * (s === 2 ? rf : 1)) : Infinity);
+  let B = [0, 0, 0, 0, 0], W = [0, 0, 0, 0, 0], closed = 0;
+  const rows = [];
+  let arrived = 0, maxErr = 0;
+  for (let k = 0; k < 36; k++) {
+    let inflow = lam;
+    const outs = [];
+    for (let s = 0; s < 5; s++) {
+      const start = Math.min(B[s], cap[s]);
+      B[s] = Math.max(B[s] - start, 0);
+      W[s] += start;
+      const fin = Math.min(W[s] / P_TAU[s], cap[s], W[s]);
+      W[s] = Math.max(W[s] - fin, 0);
+      outs.push(fin);
+      B[s] += inflow;
+      inflow = fin;
+    }
+    closed += outs[4];
+    arrived += lam;
+    const mass = B.reduce((a, b) => a + b, 0) + W.reduce((a, b) => a + b, 0) + closed;
+    maxErr = Math.max(maxErr, Math.abs(mass - arrived));
+    rows.push({t: k + 1, backlog: B.reduce((a, b) => a + b, 0),
+               wip: W.reduce((a, b) => a + b, 0), closed,
+               util: outs.reduce((a, o, s) => a + o * wA[s] * (s === 2 ? rf : 1), 0) / p.hA});
+  }
+  return {rows, last: rows[35], cap, lam, maxErr, rf, hours: total};
+}
+
+function pDES(p, reps) {
+  const mix = pMix(p), lam = p.lam * (1 + p.g);
+  const h = {A: p.hA, P: p.hP, I: p.hI, D: p.hD};
+  const zones = P_ZONE_IDS, shares = zones.map(z => mix[z]);
+  const dt = 0.125, steps = Math.round(36 / dt);
+  const sls = [], p50 = [], p90 = [], backs = [], thrs = [], uA = [], uI = [];
+  for (let rep = 0; rep < reps; rep++) {
+    const rng = pRng(2026 + rep * 7919);
+    const queues = {A: [], P: [], I: [], D: []};
+    const busy = {A: 0, P: 0, I: 0, D: 0};
+    const arrived = [], done = [];
+    let t = 0;
+    const hasTask = (idea, stage) =>
+      P_ROLES.some(r => queues[r].some(q => q.idea === idea && q.stage === stage));
+    const enqueue = (idea, stage, role, hours) =>
+      queues[role].push({idea, stage, left: hours, total: hours});
+    function route(idea, stage) {
+      while (stage < 5) {
+        const roles = P_ZONES[idea.zone].hours[stage] || {};
+        const tasks = [];
+        Object.keys(roles).forEach(r => {
+          const hh = roles[r] * ((stage === 2 && r === "A") ? (1 - p.auto) : 1);
+          if (hh > 0) tasks.push([r, hh]);
+        });
+        if (tasks.length) {
+          tasks.forEach(([r, hh]) => enqueue(idea, stage, r, hh));
+          idea.stage = stage;
+          return;
+        }
+        stage++;
+      }
+      idea.done_at = t;
+      idea.transferred = idea.zone === "D";
+      done.push(idea);
+    }
+    function advance(task) {
+      const idea = task.idea, stage = task.stage;
+      if (hasTask(idea, stage)) return;
+      const proto = ((P_ZONES[idea.zone].hours[2] || {}).A || 0) * (1 - p.auto);
+      if (stage === 2 && idea.g2 === 0 && rng() < p.r2) {
+        idea.g2 = 1; idea.returns += 1;
+        enqueue(idea, 2, "A", proto * p.q);
+        enqueue(idea, 2, "I", 0.5);
+        return;
+      }
+      if (stage === 3 && idea.g3 === 0 && rng() < p.r3) {
+        idea.g3 = 1; idea.returns += 1;
+        enqueue(idea, 2, "A", proto * p.q);
+        enqueue(idea, 2, "I", 0.5);
+        idea.stage = 2;
+        return;
+      }
+      idea.stage = stage + 1;
+      route(idea, stage + 1);
+    }
+    for (let k = 0; k < steps; k++) {
+      t = k * dt;
+      const a = lam * dt, limit = Math.exp(-a);
+      let n = 0, prod = rng();
+      while (prod > limit) { n += 1; prod *= rng(); }
+      for (let i = 0; i < n; i++) {
+        const u = rng();
+        let z = zones[zones.length - 1], acc = 0;
+        for (let j = 0; j < zones.length; j++) {
+          acc += shares[j];
+          if (u <= acc) { z = zones[j]; break; }
+        }
+        const idea = {born: t, zone: z, returns: 0, stage: -1, g2: 0, g3: 0};
+        arrived.push(idea);
+        route(idea, 0);
+      }
+      P_ROLES.forEach(r => {
+        let budget = h[r] * dt;
+        while (budget > 1e-12 && queues[r].length) {
+          const task = queues[r][0];
+          const use = Math.min(budget, task.left);
+          task.left -= use;
+          budget -= use;
+          busy[r] += use;
+          if (task.left <= 1e-9) {
+            queues[r].shift();
+            advance(task);
+          }
+        }
+      });
+    }
+    const eligible = arrived.filter(i => i.born >= 12 - 1e-9 && i.born < 24 - 1e-9);
+    const onTime = eligible.filter(i => i.done_at !== undefined && !i.transferred &&
+      i.done_at - i.born <= 12 + 1e-9).length;
+    sls.push(eligible.length ? onTime / eligible.length : 0);
+    const times = done.map(i => i.done_at - i.born).sort((a, b) => a - b);
+    const qt = v => times.length ? times[Math.min(times.length - 1,
+      Math.round(v * (times.length - 1)))] : 0;
+    p50.push(qt(0.5));
+    p90.push(qt(0.9));
+    thrs.push(done.length / 36);
+    backs.push(arrived.length - done.length);
+    uA.push(busy.A / (h.A * 36));
+    uI.push(busy.I / (h.I * 36 || 1));
+  }
+  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+  const se = v => {
+    const m = mean(v);
+    return Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(v.length - 1, 1)) /
+      Math.sqrt(v.length);
+  };
+  return {sl12: mean(sls), sl12_se: se(sls), p50: mean(p50), p90: mean(p90),
+          throughput: mean(thrs), backlog: mean(backs), util_A: mean(uA),
+          util_I: mean(uI)};
+}
+
+function lineChart(series, opts = {}) {
+  const W = 640, H = 260, pad = {l: 44, r: 16, t: 16, b: 30};
+  const xs = series[0].data.map(p => p[0]);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const all = series.flatMap(s => s.data.map(p => p[1]));
+  const ymin = opts.y0 === undefined ? 0 : opts.y0;
+  const raw = Math.max(...all, 1e-9) * 1.05;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw / 4 || 1)));
+  const base = raw / 4 / pow;
+  const mult = base <= 1 ? 1 : base <= 2 ? 2 : base <= 2.5 ? 2.5 : base <= 5 ? 5 : 10;
+  const step = mult * pow;
+  const ymax = Math.ceil(raw / step) * step;
+  const X = x => pad.l + (W - pad.l - pad.r) * (x - xmin) / (xmax - xmin || 1);
+  const Y = y => H - pad.b - (H - pad.t - pad.b) * (y - ymin) / (ymax - ymin || 1);
+  let g = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = ymin + (ymax - ymin) * i / 4;
+    g += `<line x1="${pad.l}" y1="${Y(y)}" x2="${W - pad.r}" y2="${Y(y)}" stroke="#eceff3"/>`;
+    g += `<text x="${pad.l - 6}" y="${Y(y) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${(opts.pct ? (y * 100).toFixed(0) + "%" : y.toFixed(1))}</text>`;
+  }
+  series.forEach((s) => {
+    const d = s.data.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ""}/>`;
+  });
+  const legend = series.map(s => `<span style="color:${s.color}">■</span> ${s.name}`).join(" &nbsp; ");
+  g += `<text x="${pad.l}" y="${H - 6}" font-size="11" fill="#5f6b7a">месяцы: 0–36 &nbsp; ${legend}</text>`;
+  g += `</svg>`;
+  return g;
+}
+
+/* ---------------- паспорт модели ---------------- */
+const PV = {tab: "queue", data: {}, flow: {}};
+
+function pvRender(o) {
+  $("pv_label").textContent = o.label;
+  const v = $("pv_value");
+  v.textContent = o.value;
+  v.className = "pv-v" + (o.bad ? " bad" : "");
+  const st = $("pv_state");
+  st.textContent = o.state;
+  st.className = "pv-s " + (o.bad ? "bad" : "ok");
+  $("pv_facts").innerHTML = (o.facts || []).map(f =>
+    `<div class="pv-fact"><div class="n">${f[1]}</div><div class="t">${f[0]}</div></div>`).join("");
+  $("pv_bottle").innerHTML = `<b>Что ограничивает</b>${o.bottle}`;
+}
+
+function pvSet(kind, o) {
+  PV.data[kind] = o;
+  if (PV.tab === kind) pvRender(o);
+}
+
+function pvFlow(kind, html) {
+  PV.flow[kind] = html;
+  if (PV.tab === kind) $("pv_flow").innerHTML = html;
+}
+
+function pvShow(kind) {
+  PV.tab = kind;
+  if (PV.data[kind]) pvRender(PV.data[kind]);
+  if (PV.flow[kind] !== undefined) $("pv_flow").innerHTML = PV.flow[kind];
+}
+
+function pvQueue(r, p) {
+  const rho = r.rho;
+  let state, bad = false;
+  if (rho < 0.7) state = `Загрузка ${fmt(rho * 100, 0)}% — очередь короткая, запас есть`;
+  else if (rho < 0.9) state = `Загрузка ${fmt(rho * 100, 0)}% — ожидание чувствительно к ρ`;
+  else { state = `Загрузка ${fmt(rho * 100, 0)}% — ожидание растёт нелинейно`; bad = true; }
+
+  const next = queueMetrics(p.lam, p.mu, p.s + 1, p.K);
+  let bottle;
+  if (p.K > 0 && r.loss > 0) {
+    bottle = `Канал занят на ${fmt(rho * 100, 0)}%; при ${p.K} местах теряется ` +
+      `${fmt(r.loss, 2)} маш/ч (${fmt(r.PK * 100, 1)}% отказов). ` +
+      `${p.s + 1}-й канал снизил бы ожидание до ${fmt(next.Wq, 2)} мин.`;
+  } else {
+    bottle = `Единственный ресурс — канал: занят на ${fmt(rho * 100, 0)}%. ` +
+      `${p.s + 1}-й канал снизил бы ожидание с ${fmt(r.Wq, 2)} до ${fmt(next.Wq, 2)} мин.`;
+  }
+
+  pvSet("queue", {
+    label: `Очередь · M/M/${p.s}${p.K > 0 ? "/K" : ""}`,
+    value: `${fmt(r.Wq, 2)} мин`,
+    state, bad,
+    facts: [
+      ["Загрузка ρ", fmt(rho, 2)],
+      ["В очереди Lq", fmt(r.Lq, 2)],
+      ["В системе L", fmt(r.L, 2)]
+    ],
+    bottle
+  });
+
+  pvFlow("queue",
+    `<span class="pv-node">Поток λ = ${fmt(p.lam, 1)} маш/ч</span>` +
+    `<span class="pv-arrow">→</span>` +
+    `<span class="pv-node">очередь${p.K > 0 ? ` ≤ ${p.K} мест` : ""}</span>` +
+    `<span class="pv-arrow">→</span>` +
+    `<span class="pv-node gate">${p.s} ${qWord(p.s)} · τ = ${fmt(p.tau, 1)} мин</span>` +
+    `<span class="pv-arrow">→</span>` +
+    `<span class="pv-node out">Wq = ${fmt(r.Wq, 2)} мин</span>`);
+}
+
+function pvPort(o) {
+  const p = o.p, g = p.g, auto = p.auto;
+  let scen = g < 0.005 ? "база" : `рост +${(g * 100).toFixed(0)}%`;
+  if (auto > 0.005) scen += `, авто −${(auto * 100).toFixed(0)}%`;
+  const bad = o.sl12 < 0.9;
+
+  const worst = o.roles.slice().sort((a, b) => b.load - a.load)[0];
+  const roleName = P_ROLE_NAMES[worst.r].toLowerCase();
+  let bottle;
+  if (worst.load > 1.0) {
+    bottle = `Узкое место — ${roleName}: нужно ${fmt(worst.load, 2)} его мощности. ` +
+      `Без переноса часов или автоматизации часть идей не закроется за 12 месяцев.`;
+  } else if (worst.load > 0.9) {
+    bottle = `Ближайшее ограничение — ${roleName}: загрузка ${fmt(worst.load, 2)}. ` +
+      `Запаса почти нет: случайные всплески потока дают очередь.`;
+  } else {
+    bottle = `Запас есть. Сильнее всего загружен ${roleName} — ${fmt(worst.load, 2)}. ` +
+      `Следующий шаг — автоматизация прототипа, затем маршрутизация.`;
+  }
+
+  pvSet("port", {
+    label: `Портфель · ${scen}`,
+    value: `${fmt(o.sl12 * 100, 1)}%`,
+    state: bad
+      ? `Цель 90% не удерживается (${fmt((0.9 - o.sl12) * 100, 1)} п.п. ниже)`
+      : `Цель 90% удерживается с запасом ${fmt((o.sl12 - 0.9) * 100, 1)} п.п.`,
+    bad,
+    facts: [
+      ["p90 цикла, мес", fmt(o.p90, 2)],
+      ["Бэклог, идей", fmt(o.backlog, 1)],
+      ["Загрузка автора", fmt(o.loadA, 2)]
+    ],
+    bottle
+  });
+
+  pvFlow("port",
+    `<span class="pv-node">Идеи λ = ${fmt(o.lam, 2)}/мес</span>` +
+    `<span class="pv-arrow">→</span><span class="pv-node gate">G0 идея</span>` +
+    `<span class="pv-arrow">→</span><span class="pv-node gate">G1 триаж</span>` +
+    `<span class="pv-arrow">→</span><span class="pv-node gate">G2 прототип</span>` +
+    `<span class="pv-arrow">→</span><span class="pv-node gate">G3 пилот</span>` +
+    `<span class="pv-arrow">→</span><span class="pv-node gate">G4 передача</span>` +
+    `<span class="pv-arrow">→</span>` +
+    `<span class="pv-node out">закрыто за 12 мес · ${fmt(o.sl12 * 100, 0)}%</span>`);
+}
+
+function calcPort() {
+  const p = {
+    lam: +$("p_lam").value, g: +$("p_g").value, hA: +$("p_ha").value,
+    hP: +$("p_hp").value, hI: +$("p_hi").value, hD: +$("p_hd").value,
+    zA: +$("p_za").value, zB: +$("p_zb").value, zC: +$("p_zc").value,
+    zD: +$("p_zd").value, r2: +$("p_r2").value, r3: +$("p_r3").value,
+    q: +$("p_q").value, auto: +$("p_auto").value
+  };
+  const mix = pMix(p), w = pWork(mix, p.auto);
+  const rf = 1 + (p.r2 + p.r3) * p.q;
+  const sd = pSD(p), des = pDES(p, 80);
+  const capA = w.A * rf > 0 ? p.hA / (w.A * rf) : Infinity;
+  const loadA = capA > 0 ? sd.lam / capA : Infinity;
+
+  $("p_kpi").innerHTML = `
+    <div class="box"><div class="v ${des.sl12 < 0.9 ? "bad" : "ok"}">${fmt(des.sl12 * 100, 1)}%</div><div class="l">SLA12, ±${fmt(des.sl12_se * 100, 1)} п.п.</div></div>
+    <div class="box"><div class="v">${fmt(des.p50, 2)}</div><div class="l">Медиана цикла, мес</div></div>
+    <div class="box"><div class="v">${fmt(des.p90, 2)}</div><div class="l">p90 цикла, мес</div></div>
+    <div class="box"><div class="v">${fmt(des.backlog, 1)}</div><div class="l">Бэклог (DES), идей</div></div>
+    <div class="box"><div class="v ${loadA > 0.9 ? "bad" : "ok"}">${fmt(loadA, 2)}</div><div class="l">Загрузка автора</div></div>
+    <div class="box"><div class="v">${fmt(w.total, 1)}</div><div class="l">Часов на идею</div></div>
+    <div class="box"><div class="v">${fmt(capA, 2)}</div><div class="l">Мощность, идей/мес</div></div>`;
+
+  $("p_chart").innerHTML = lineChart([
+    {name: "Поступило", color: "#1f6feb", data: sd.rows.map(r => [r.t, r.t * sd.lam])},
+    {name: "Закрыто", color: "#0f9d58", data: sd.rows.map(r => [r.t, r.closed])}
+  ]);
+
+  const roleRows = P_ROLES.map(r => {
+    const demand = r === "A" ? w[r] * rf : w[r];
+    const cap = demand > 0 ? p["h" + r] / demand : Infinity;
+    const load = cap > 0 && Number.isFinite(cap) ? sd.lam / cap : 0;
+    return {r, demand, cap, load};
+  });
+  $("p_roles").querySelector("tbody").innerHTML = roleRows.map(o =>
+    `<tr><td>${P_ROLE_NAMES[o.r]}</td><td>${fmt(o.demand, 2)}</td>
+      <td>${fmt(p["h" + o.r], 0)}</td><td>${fmt(o.cap, 2)}</td>
+      <td class="${o.load > 1 ? "bad" : "ok"}">${fmt(o.load, 2)}</td></tr>`).join("");
+
+  const scen = [["Текущие параметры", p]];
+  if (Math.abs(p.g - 0.30) > 1e-9) {
+    scen.push(["Рост +30%", Object.assign({}, p, {g: 0.30})]);
+  }
+  scen.push(["Рост +30% и авто −30%", Object.assign({}, p, {g: 0.30, auto: 0.30})]);
+  $("p_scen").querySelector("tbody").innerHTML = scen.map(([name, q]) => {
+    const d = (name === "Текущие параметры") ? des : pDES(q, 80);
+    const hh = pWork(pMix(q), q.auto).total;
+    return `<tr><td>${name}</td><td>${fmt(hh, 1)}</td>
+      <td class="${d.sl12 < 0.9 ? "bad" : "ok"}">${fmt(d.sl12 * 100, 1)}</td>
+      <td>${fmt(d.p90, 2)}</td><td>${fmt(d.backlog, 1)}</td></tr>`;
+  }).join("");
+
+  const shareSum = p.zA + p.zB + p.zC + p.zD;
+  const checks = [
+    ["Баланс массы (SD), макс. ошибка", sd.maxErr.toExponential(1), sd.maxErr < 1e-6],
+    ["Сумма долей зон", fmt(shareSum, 2), Math.abs(shareSum - 1) < 0.005],
+    ["Спрос не выше мощности автора", fmt(loadA, 2), loadA <= 1],
+    ["Загрузка ИТ-куратора", fmt(des.util_I, 2), des.util_I < 0.9],
+    ["Цель SLA12 ≥ 90%", fmt(des.sl12 * 100, 1) + "%", des.sl12 >= 0.9]
+  ];
+  $("p_checks").innerHTML = checks.map(([n, v, ok]) =>
+    `<div><span>${n}</span><span class="${ok ? "ok" : "bad"}">${v}</span></div>`).join("");
+
+  pvPort({p, sl12: des.sl12, p90: des.p90, backlog: des.backlog,
+          loadA, roles: roleRows, lam: sd.lam});
+}
+
+/* ---------------- пресеты и вкладки ---------------- */
+const qPresets = {
+  q1: {lam: 15, tau: 3, s: 1, K: 0},
+  q1k: {lam: 15, tau: 3, s: 1, K: 3},
+  q2: {lam: 15, tau: 3, s: 2, K: 0},
+  q2k: {lam: 15, tau: 3, s: 2, K: 3}
+};
+const pPresets = {
+  pbase: {lam: 1.4167, g: 0, ha: 74, hp: 14, hi: 10, hd: 5,
+          za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
+          r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
+  pgrowth: {lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
+            za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
+            r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
+  pauto: {lam: 1.4167, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
+          za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
+          r2: 0.20, r3: 0.10, q: 0.35, auto: 0.30}
+};
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+  $("tab-queue").style.display = t.dataset.tab === "queue" ? "" : "none";
+  $("tab-port").style.display = t.dataset.tab === "port" ? "" : "none";
+  if (t.dataset.tab === "port") { calcPort(); pvShow("port"); }
+  else { calcQueue(); pvShow("queue"); }
+}));
+
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+  const key = b.dataset.preset;
+  if (key.startsWith("q")) {
+    const p = qPresets[key];
+    $("q_lam").value = p.lam; $("q_tau").value = p.tau; $("q_s").value = p.s; $("q_K").value = p.K;
+    calcQueue();
+  } else {
+    const p = pPresets[key];
+    $("p_lam").value = p.lam; $("p_g").value = p.g;
+    $("p_ha").value = p.ha; $("p_hp").value = p.hp;
+    $("p_hi").value = p.hi; $("p_hd").value = p.hd;
+    $("p_za").value = p.za; $("p_zb").value = p.zb;
+    $("p_zc").value = p.zc; $("p_zd").value = p.zd;
+    $("p_r2").value = p.r2; $("p_r3").value = p.r3;
+    $("p_q").value = p.q; $("p_auto").value = p.auto;
+    calcPort();
+  }
+}));
+
+document.querySelectorAll("#tab-queue input").forEach(i => i.addEventListener("input", calcQueue));
+let pTimer = null;
+document.querySelectorAll("#tab-port input").forEach(i => i.addEventListener("input", () => {
+  clearTimeout(pTimer);
+  pTimer = setTimeout(calcPort, 160);
+}));
+
+calcQueue();
+calcPort();
+pvShow("queue");
+
+/* выбор вкладки и параметров из адреса: ?tab=port&g=0.3 */
+(function boot() {
+  const qs = new URLSearchParams(location.search);
+  const tab = qs.get("tab");
+  if (tab === "port" || tab === "queue") {
+    const el = document.querySelector(`.tab[data-tab="${tab}"]`);
+    if (el) el.click();
+  }
+  if (qs.get("g") !== null) {
+    $("p_g").value = qs.get("g");
+    calcPort();
+  }
+  const map = {lam: "q_lam", tau: "q_tau", s: "q_s", K: "q_K", sigma: "q_sigma"};
+  let touched = false;
+  for (const [k, id] of Object.entries(map)) {
+    if (qs.get(k) !== null) { $(id).value = qs.get(k); touched = true; }
+  }
+  if (touched) calcQueue();
+})();
+</script>
+</body>
+</html>
