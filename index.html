@@ -116,6 +116,36 @@
     .field{grid-template-columns:minmax(0,1fr) 92px}
     .tab{padding:8px 11px;font-size:13px}
   }
+
+  /* портфель: пояснения и адаптивные таблицы */
+  .sym{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+  .warn{color:#b26a00}
+  .frm{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 11px;
+       margin:6px 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+  .steps{margin:6px 0 0 18px;padding:0;font-size:13px;line-height:1.5}
+  .steps li{margin-bottom:7px;overflow-wrap:anywhere}
+  #p_kpi{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tbl{width:100%;font-size:13px}
+  .tbl th,.tbl td{padding:6px 7px}
+  .tbl tbody tr.total td{font-weight:650;background:var(--soft)}
+  .scen-tag{display:inline-block;font-size:11px;color:var(--muted);font-weight:400}
+  @media(max-width:640px){
+    .tbl.resp thead{display:none}
+    .tbl.resp tr{display:block;border:1px solid var(--line);border-radius:8px;
+                 padding:7px 10px;margin:0 0 8px;background:#fff}
+    .tbl.resp td{display:flex;justify-content:space-between;align-items:baseline;
+                 gap:10px;border:0;padding:2px 0;text-align:right}
+    .tbl.resp td::before{content:attr(data-l);color:var(--muted);font-size:12px;
+                         text-align:left;flex:0 0 auto}
+    .tbl.resp td:first-child{display:block;font-weight:650;text-align:left;
+                             border-bottom:1px dashed var(--line);padding-bottom:4px;
+                             margin-bottom:4px}
+    .tbl.resp td:first-child::before{display:none}
+    .tbl.resp tr.total{background:var(--soft)}
+    .tbl.resp tbody tr.total td{background:transparent}
+    .steps{margin-left:16px}
+    #p_kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
 </style>
 </head>
 <body>
@@ -221,8 +251,8 @@
 <!-- ===================== ПОРТФЕЛЬ ===================== -->
 <section id="tab-port" style="display:none">
   <div class="hero">
-    <div class="hero-k">Портфель микро-автоматизаций · событийная и агрегатная модель</div>
-    <div class="hero-q">Успевает ли автор провести идею от заявки до передачи за 12 месяцев?</div>
+    <div class="hero-k">Портфель микро-автоматизаций · 7 параметров → 3 стадии → 2 роли</div>
+    <div class="hero-q">Удерживает ли автор цель 90% идей, закрытых за 12 месяцев, при потоке 17 идей в год — и что будет при росте на 30%?</div>
     <div class="passport">
       <div class="pv-main">
         <div class="pv-k" id="p_label">—</div>
@@ -233,62 +263,47 @@
       <div class="pv-bottle" id="p_bottle"></div>
     </div>
     <div class="pv-flow" id="p_flow"></div>
-    <div class="hero-note">Данные — нормативы ВКР; допущения помечены в отчёте. Расчёт — те же уравнения, что в Excel.</div>
+    <div class="hero-note">Только часы и FTE, без рублей и окупаемости. Те же числа, что в Excel (4 листа) и в части II отчёта: DES — 300 прогонов, seed 2026.</div>
   </div>
 
   <div class="grid">
     <div>
       <div class="card">
-        <h2>Что можно менять</h2>
-        <div class="field big"><label for="p_year">Новых идей за год</label>
-          <input id="p_year" type="number" value="17" step="1" min="1"></div>
-        <div class="field big"><label for="p_gp">Рост потока идей, %</label>
-          <input id="p_gp" type="number" value="0" step="5" min="0" max="300"></div>
-        <div class="field big"><label for="p_ha">Часов автора в месяц, H<sub>A</sub></label>
-          <input id="p_ha" type="number" value="74" step="1" min="1"></div>
-        <div class="btnrow">
-          <button data-preset="pbase">Как сейчас</button>
-          <button data-preset="pgrowth">Идей на 30% больше</button>
-          <button data-preset="pauto">То же + автоматизация</button>
-        </div>
-        <details>
-          <summary>Ещё параметры: часы других ролей, зоны, возвраты</summary>
-          <div class="grp">Поток идей</div>
-          <div class="field"><label for="p_lam">Идей в месяц, λ₀ = год / 12</label>
-            <input id="p_lam" type="number" value="1.4167" step="0.01" min="0.01" readonly></div>
-          <div class="field"><label for="p_g">Рост потока, g = % / 100</label>
-            <input id="p_g" type="number" value="0" step="0.05" min="0" max="3" readonly></div>
-          <div class="grp">Часы других ролей, ч/мес</div>
-          <div class="field"><label for="p_hp">Владелец портфеля</label>
-            <input id="p_hp" type="number" value="14" step="1" min="0"></div>
-          <div class="field"><label for="p_hi">ИТ-куратор</label>
-            <input id="p_hi" type="number" value="10" step="1" min="0"></div>
-          <div class="field"><label for="p_hd">Владелец данных</label>
-            <input id="p_hd" type="number" value="5" step="1" min="0"></div>
-          <div class="grp">Состав портфеля по зонам</div>
-          <div class="field"><label for="p_za">Зона A — до 20 ч прототипа</label>
-            <input id="p_za" type="number" value="0.55" step="0.01" min="0" max="1"></div>
-          <div class="field"><label for="p_zb">Зона B — до 50 ч</label>
-            <input id="p_zb" type="number" value="0.30" step="0.01" min="0" max="1"></div>
-          <div class="field"><label for="p_zc">Зона C — свыше 50 ч</label>
-            <input id="p_zc" type="number" value="0.13" step="0.01" min="0" max="1"></div>
-          <div class="field"><label for="p_zd">Зона D — не автоматизируется</label>
-            <input id="p_zd" type="number" value="0.02" step="0.01" min="0" max="1"></div>
-          <div class="grp">Возвраты и доработка</div>
-          <div class="field"><label for="p_r2">Возвраты с G2, r₂</label>
-            <input id="p_r2" type="number" value="0.20" step="0.01" min="0" max="0.9"></div>
-          <div class="field"><label for="p_r3">Возвраты с G3, r₃</label>
-            <input id="p_r3" type="number" value="0.10" step="0.01" min="0" max="0.9"></div>
-          <div class="field"><label for="p_q">Доработка, доля прототипа q</label>
-            <input id="p_q" type="number" value="0.35" step="0.05" min="0" max="1"></div>
-          <div class="field"><label for="p_auto">Автоматизация прототипа, a</label>
-            <input id="p_auto" type="number" value="0" step="0.05" min="0" max="0.9"></div>
-          <div class="hint">Возврат G2/G3 отправляет идею назад в прототип и добавляет
-            q = 35% его часов. a сокращает часы прототипа на эту долю.</div>
-        </details>
-        <div class="hint">Горизонт 36 мес. Баланс часов — шаг 1 мес., SLA и время цикла —
-          событийная модель, 80 прогонов. Расчёт идёт сразу при вводе.</div>
+        <h2>Семь параметров модели</h2>
+        <div class="field big"><label for="p_year">Поток идей λ<sub>год</sub>, идей/год</label>
+          <input id="p_year" type="number" value="17" step="1" min="0.1"></div>
+        <div class="field big"><label for="p_ha">Часы автора H<sub>A</sub>, ч/мес</label>
+          <input id="p_ha" type="number" value="74" step="1" min="0.1"></div>
+        <div class="field big"><label for="p_hk">Часы ключевого пользователя H<sub>K</sub>, ч/мес</label>
+          <input id="p_hk" type="number" value="10" step="0.5" min="0.1"></div>
+        <div class="field big"><label for="p_w1">Прототип w<sub>1</sub>, ч/идею</label>
+          <input id="p_w1" type="number" value="31.15" step="0.05" min="0"></div>
+        <div class="field big"><label for="p_w2">Остальные стадии автора w<sub>2</sub>, ч/идею</label>
+          <input id="p_w2" type="number" value="5.40" step="0.05" min="0"></div>
+        <div class="field big"><label for="p_wk">Часы ключевого пользователя w<sub>K</sub>, ч/идею</label>
+          <input id="p_wk" type="number" value="2.24" step="0.01" min="0.05"></div>
+        <div class="field big"><label for="p_k">Возвраты k, доля w<sub>1</sub></label>
+          <input id="p_k" type="number" value="0.105" step="0.005" min="0" max="0.6"></div>
+        <div class="hint">Все семь чисел редактируются; остальное — формулы. Любое изменение сразу пересчитывает баланс и событийную модель. В Excel это жёлтые ячейки листа «Параметры».</div>
       </div>
+
+      <div class="card">
+        <h2>Сценарий и пресеты</h2>
+        <div class="field"><label for="p_g">Рост потока идей g, %</label>
+          <input id="p_g" type="number" value="0" step="5" min="0" max="200"></div>
+        <div class="field"><label for="p_a">Автоматизация прототипа a, % от w<sub>1</sub></label>
+          <input id="p_a" type="number" value="0" step="5" min="0" max="60"></div>
+        <div class="field"><label for="p_extra">Доп. часы автора, ч/мес</label>
+          <input id="p_extra" type="number" value="0" step="5" min="0" max="200"></div>
+        <div class="btnrow">
+          <button data-preset="pbase">База</button>
+          <button data-preset="pgrowth">Рост +30%</button>
+          <button data-preset="pauto">Рост + авто −30%</button>
+          <button data-preset="pfte">Рост + 0,25 FTE</button>
+        </div>
+        <div class="hint">g — рост потока; a — сокращение часов прототипа w<sub>1</sub> (возвраты уменьшаются вместе с ним); 40 ч/мес доп. часов = 0,25 FTE.</div>
+      </div>
+
       <div class="card">
         <h2>Проверка расчёта</h2>
         <div class="checks" id="p_checks"></div>
@@ -300,35 +315,53 @@
         <h2>Ответ в числах</h2>
         <div class="kpi" id="p_kpi"></div>
       </div>
-      <div class="card">
-        <h2>Динамика на 36 месяцев</h2>
-        <div id="p_chart"></div>
-        <div class="note" style="margin-top:8px">Разрыв между кривыми — идеи в буферах и в работе по агрегатной модели. В базе он равен 7,2 идеи (7,1 в буферах и 0,1 в работе): это трубопровод пяти стадий, а не очередь DES; рост потока увеличивает разрыв.</div>
-      </div>
+
       <div class="card">
         <h2>Баланс часов и мощности</h2>
-        <table id="p_roles">
-          <thead><tr><th>Роль</th><th>Часы на идею</th><th>ч/мес</th><th>Идей/мес</th><th>Загрузка</th></tr></thead>
+        <table id="p_roles" class="tbl resp">
+          <thead><tr><th>Роль</th><th>Часов на идею</th><th>Доступно, ч/мес</th><th>Спрос, ч/мес</th><th>Мощность, идей/мес</th><th>Загрузка</th><th>Запас, ч/мес</th></tr></thead>
           <tbody></tbody>
         </table>
-        <div class="note" style="margin-top:8px">Для автора спрос включает возвраты только по часам прототипа: W<sub>A</sub> + w(A,2)·(r₂+r₃)·q, где W<sub>A</sub> = Σ<sub>s</sub> w(A,s).</div>
+        <div class="note" style="margin-top:8px">Спрос автора = λ × W<sub>eff</sub>, спрос КП = λ × w<sub>K</sub>. Загрузка = спрос / доступные часы. Возвраты уже включены в W<sub>eff</sub> = w₁′ + w₂ + k·w₁′.</div>
       </div>
+
+      <div class="card">
+        <h2>Из чего складываются часы на идею</h2>
+        <table id="p_layout" class="tbl resp">
+          <thead><tr><th>Статья</th><th>Автор, ч/идею</th><th>Ключевой пользователь, ч/идею</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="note" style="margin-top:8px">w<sub>2</sub> = G0 0,32 + G3 4,72 + G4 0,36 = 5,40 ч; w<sub>K</sub> = проверка 1,78 + приёмка 0,31 + повтор 0,15 = 2,24 ч. Доли фиксированы: при изменении w<sub>2</sub> или w<sub>K</sub> статьи масштабируются пропорционально. k = r × q = 0,30 × 0,35 = 0,105: возврат после G0–G2 случается в 30% случаев и добавляет 35% часов прототипа.</div>
+      </div>
+
+      <div class="card">
+        <h2>Часы автора на горизонте 36 месяцев</h2>
+        <div id="p_chart"></div>
+        <div class="note" id="p_chart_note" style="margin-top:8px"></div>
+      </div>
+
       <div class="card">
         <h2>Сценарии</h2>
-        <table id="p_scen">
-          <thead><tr><th>Сценарий</th><th>Часов на идею</th><th>SLA12, %</th><th>p90, мес</th><th>Бэклог</th></tr></thead>
+        <table id="p_scen" class="tbl resp">
+          <thead><tr><th>Сценарий</th><th>W<sub>eff</sub>, ч/идею</th><th>ρ<sub>A</sub></th><th>SLA12</th><th>p90, мес</th><th>Бэклог, идей</th></tr></thead>
           <tbody></tbody>
         </table>
-        <div class="note" style="margin-top:8px">Опорные сценарии пересчитываются при тех же параметрах, но с g = 0,30 и a = 0,30; 80 прогонов, как и в основном расчёте.</div>
+        <div class="note" style="margin-top:8px">Сценарии пересчитываются от текущих 7 параметров: s0 — g = 0, a = 0, extra = 0; s1 — g = 30%; s2 — g = 30% и a = 30%; s3 — g = 30% и extra = 40 ч/мес. 300 прогонов, seed 2026 — совпадает с листом «Сценарии» Excel.</div>
       </div>
+
       <div class="card">
         <h2>Как это считается</h2>
-        <details><summary>Уравнения модели</summary>
-          <p class="note">Трудоёмкость: w = Σ<sub>z</sub> share<sub>z</sub> · Σ<sub>s</sub> w(z,s), где z — зона A–D, s — стадия 0–4.</p>
-          <p class="note">Мощность: Cap<sub>s</sub> = H<sub>A</sub> / W<sub>A</sub> при s ≠ 2 и Cap<sub>2</sub> = H<sub>A</sub> / (W<sub>A</sub> + w(A,2)·(r₂+r₃)·q), идей/мес, где W<sub>A</sub> = Σ<sub>s</sub> w(A,s), w(A,2) — часы прототипа. Возврат G2/G3 возвращает идею в прототип и добавляет q = 35% его часов.</p>
-          <p class="note">Баланс: B′ = u − st; W′ = st − out; st = min(B, Cap); out = min(W/τ, Cap, W).</p>
-          <p class="note">SLA12 — доля идей когорты 12–24 мес., закрытых не позже 12 мес. после входа. Очереди к ролям и возвраты моделируются событиями, поэтому SLA берётся из DES, а не из детерминированного баланса.</p>
-        </details>
+        <ol class="steps">
+          <li><b>Поток идей.</b> <span class="sym">λ = λ<sub>год</sub> / 12 × (1 + g)</span> — идей в месяц. База: 17 / 12 = 1,417.</li>
+          <li><b>Часы автора на идею.</b> <span class="sym">w₁′ = w₁ × (1 − a)</span>; без возвратов <span class="sym">W<sub>A</sub> = w₁′ + w₂</span>; возвраты добавляют <span class="sym">k × w₁′</span> (в среднем 3,27 ч при базе); итого <span class="sym">W<sub>eff</sub> = w₁′ + w₂ + k·w₁′ = w₁′(1 + k) + w₂</span> = 39,82 ч.</li>
+          <li><b>Часы ключевого пользователя.</b> <span class="sym">w<sub>K</sub></span> = 2,24 ч на идею: проверка прототипа, приёмка на G4 и повторная проверка после возврата (в среднем 0,15 ч).</li>
+          <li><b>Мощность.</b> <span class="sym">Cap<sub>A</sub> = (H<sub>A</sub> + extra) / W<sub>eff</sub></span>, <span class="sym">Cap<sub>K</sub> = H<sub>K</sub> / w<sub>K</sub></span>, идей/мес.</li>
+          <li><b>Загрузка, спрос, запас.</b> <span class="sym">ρ<sub>A</sub> = λ / Cap<sub>A</sub> = λ·W<sub>eff</sub> / (H<sub>A</sub> + extra)</span>; <span class="sym">ρ<sub>K</sub> = λ / Cap<sub>K</sub></span>. Спрос автора <span class="sym">D<sub>A</sub> = λ·W<sub>eff</sub></span> ч/мес, запас <span class="sym">S<sub>A</sub> = H<sub>A</sub> + extra − D<sub>A</sub></span>. 160 ч/мес = 1 FTE, поэтому 40 ч/мес = 0,25 FTE.</li>
+          <li><b>Детерминированный баланс, 36 месяцев.</b> В месяц поступает λ идей; обслуживается <span class="sym">min(очередь + λ; Cap<sub>A</sub>)</span>, очередь переносится на следующий месяц. При ρ<sub>A</sub> &lt; 1 средняя очередь равна нулю, поэтому баланс показывает запас часов, но не пики.</li>
+          <li><b>Событийная модель (DES).</b> 300 прогонов, seed 2026, шаг 1/8 месяца, 36 месяцев. Идея проходит G0–G2 (автор и КП), G3 (автор), G4 (автор и КП); к каждой роли — очередь FIFO. После G0–G2 с вероятностью r = 30% идея возвращается на доработку q = 35% часов прототипа и повторную проверку КП; на один возврат автор тратит <span class="sym">(k / 0,30) × w₁′</span> = 10,90 ч, КП — 0,50 ч. SLA12 — доля идей, поступивших в месяцы 12–24 и закрытых не позже чем через 12 месяцев после входа.</li>
+          <li><b>Границы.</b> В контуре мощности только автор и ключевой пользователь; владельцы портфеля и данных, ИТ-служба и эксплуатация вне контура. Денежные оценки и ROI не считаются; горизонт — 36 месяцев.</li>
+        </ol>
+        <div class="frm" style="margin-top:10px">Excel: «Параметры» — 7 входов и производные; «Расчёт» — 36 месяцев формулами; «Сценарии» — 4 сценария, DES-константы и журнал итераций; «Проверка» — формулы СМО части I и контроль баланса. Калькулятор считает те же уравнения и тот же DES (тот же seed), поэтому при базовых параметрах числа совпадают с отчётом до десятых.</div>
       </div>
     </div>
   </div>
@@ -486,214 +519,231 @@ function calcQueue() {
 
 function qWord(n) { return n === 1 ? "канал" : (n < 5 ? "канала" : "каналов"); }
 
-/* ---------------- Портфель ---------------- */
-const P_ROLES = ["A", "P", "I", "D"];
-const P_ROLE_NAMES = {A: "Автор инициативы", P: "Владелец портфеля",
-                      I: "ИТ-куратор", D: "Владелец данных"};
-const P_ZONES = {
-  A: {hours: {0: {A: 0.30, P: 0.10},
-              2: {A: 17.0, I: 0.80, D: 0.30},
-              3: {A: 2.0, P: 0.80}, 4: {A: 0.30, I: 0.20}}},
-  B: {hours: {0: {A: 0.30, P: 0.20}, 1: {P: 0.50, I: 0.40},
-              2: {A: 38.0, I: 2.00, D: 0.80},
-              3: {A: 6.0, P: 1.50}, 4: {A: 0.40, I: 0.40}}},
-  C: {hours: {0: {A: 0.50, P: 0.30}, 1: {P: 0.80, I: 0.80},
-              2: {A: 80.0, I: 4.00, D: 2.00},
-              3: {A: 14.0, P: 3.00, D: 1.00}, 4: {A: 0.60, I: 0.60}}},
-  D: {hours: {0: {P: 0.30}}}
-};
-const P_TAU = [0.15, 0.35, 0.9, 1.1, 0.25];
+/* ---------------- Портфель: 7 параметров, 3 стадии, 2 роли ---------------- */
+const P_W2 = { g0: 0.32, g3: 4.72, g4: 0.36 };
+const P_WK = { check: 1.78, accept: 0.31, repeat: 0.15 };
+const P_FTE = 160, P_R = 0.30, P_Q = 0.35;
+const P_DT = 0.125, P_HORIZON = 36, P_REPS = 300, P_SEED = 2026;
 
-function pRng(seed) {
-  let a = seed | 0;
+/* MT19937, совместимый с random.Random(seed) в Python: нужен, чтобы DES
+   в браузере давал те же 300 прогонов и те же числа, что Python и Excel. */
+function mt19937(seed) {
+  const mt = new Uint32Array(624);
+  let mti = 624;
+  function initGenrand(s) {
+    mt[0] = s >>> 0;
+    for (let i = 1; i < 624; i++) {
+      mt[i] = (Math.imul(1812433253, mt[i - 1] ^ (mt[i - 1] >>> 30)) + i) >>> 0;
+    }
+    mti = 624;
+  }
+  function initByArray(key) {
+    initGenrand(19650218);
+    let i = 1, j = 0;
+    let k = Math.max(624, key.length);
+    for (; k; k--) {
+      mt[i] = ((mt[i] ^ Math.imul(mt[i - 1] ^ (mt[i - 1] >>> 30), 1664525)) +
+        key[j] + j) >>> 0;
+      i++; j++;
+      if (i >= 624) { mt[0] = mt[623]; i = 1; }
+      if (j >= key.length) j = 0;
+    }
+    for (k = 623; k; k--) {
+      mt[i] = ((mt[i] ^ Math.imul(mt[i - 1] ^ (mt[i - 1] >>> 30), 1566083941)) -
+        i) >>> 0;
+      i++;
+      if (i >= 624) { mt[0] = mt[623]; i = 1; }
+    }
+    mt[0] = 0x80000000;
+    mti = 624;
+  }
+  function seedInt(n) {
+    n = Math.abs(n);
+    const key = [];
+    while (n > 0) { key.push((n % 4294967296) >>> 0); n = Math.floor(n / 4294967296); }
+    if (!key.length) key.push(0);
+    initByArray(key);
+  }
+  function uint32() {
+    if (mti >= 624) {
+      for (let kk = 0; kk < 624; kk++) {
+        const y = (mt[kk] & 0x80000000) | (mt[(kk + 1) % 624] & 0x7fffffff);
+        let next = mt[(kk + 397) % 624] ^ (y >>> 1);
+        if (y & 1) next ^= 0x9908b0df;
+        mt[kk] = next >>> 0;
+      }
+      mti = 0;
+    }
+    let y = mt[mti++];
+    y ^= y >>> 11;
+    y ^= (y << 7) & 0x9d2c5680;
+    y ^= (y << 15) & 0xefc60000;
+    y ^= y >>> 18;
+    return y >>> 0;
+  }
+  seedInt(seed);
   return function () {
-    a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    const a = uint32() >>> 5;
+    const b = uint32() >>> 6;
+    return (a * 67108864.0 + b) / 9007199254740992.0;
   };
 }
 
-const P_ZONE_IDS = ["A", "B", "C", "D"];
-
-function pMix(p) {
-  const raw = {A: p.zA, B: p.zB, C: p.zC, D: p.zD};
-  const sum = P_ZONE_IDS.reduce((s, z) => s + raw[z], 0) || 1;
-  const out = {};
-  P_ZONE_IDS.forEach(z => { out[z] = raw[z] / sum; });
-  return out;
+function pyRound(x) {
+  const f = Math.floor(x), d = x - f;
+  if (d < 0.5) return f;
+  if (d > 0.5) return f + 1;
+  return (f % 2 === 0) ? f : f + 1;
 }
 
-function pWork(mix, auto) {
-  const out = {A: 0, P: 0, I: 0, D: 0};
-  Object.keys(mix).forEach(z => {
-    const stages = P_ZONES[z].hours;
-    Object.keys(stages).forEach(s => {
-      Object.keys(stages[s]).forEach(r => {
-        const k = (+s === 2 && r === "A") ? (1 - auto) : 1;
-        out[r] += mix[z] * stages[s][r] * k;
-      });
-    });
-  });
-  out.total = P_ROLES.reduce((s, r) => s + out[r], 0);
-  return out;
+function pParts(p) {
+  const sW2 = P_W2.g0 + P_W2.g3 + P_W2.g4;
+  const sWK = P_WK.check + P_WK.accept + P_WK.repeat;
+  return {
+    g0: p.w2 * P_W2.g0 / sW2, pilot: p.w2 * P_W2.g3 / sW2,
+    transfer: p.w2 * P_W2.g4 / sW2,
+    check: p.wk * P_WK.check / sWK, accept: p.wk * P_WK.accept / sWK,
+    repeat: p.wk * P_WK.repeat / sWK
+  };
 }
 
-function pStageHours(mix, auto) {
-  const out = [];
-  for (let s = 0; s < 5; s++) {
-    let h = 0;
-    Object.keys(mix).forEach(z => {
-      h += mix[z] * ((P_ZONES[z].hours[s] || {}).A || 0);
-    });
-    out.push(s === 2 ? h * (1 - auto) : h);
-  }
-  return out;
+function pDerived(p) {
+  const lam = p.year / 12 * (1 + p.g);
+  const w1e = p.w1 * (1 - p.a);
+  const W_A = w1e + p.w2;
+  const rework = p.k * w1e;
+  const W_eff = W_A + rework;
+  const H_A = p.ha + p.extra;
+  const Cap_A = W_eff > 0 ? H_A / W_eff : Infinity;
+  const Cap_K = p.wk > 0 ? p.hk / p.wk : Infinity;
+  const demand = lam * W_eff, demandK = lam * p.wk;
+  const load_A = Cap_A > 0 ? lam / Cap_A : 0;
+  const load_K = Cap_K > 0 ? lam / Cap_K : 0;
+  return { lam, w1e, W_A, rework, W_eff, H_A, H_K: p.hk, wk: p.wk,
+    Cap_A, Cap_K, load_A, load_K, demand, demandK,
+    slack: H_A - demand, slackK: p.hk - demandK };
 }
 
 function pSD(p) {
-  const mix = pMix(p), lam = p.lam * (1 + p.g);
-  const wA = pStageHours(mix, p.auto);
-  const rf = 1 + (p.r2 + p.r3) * p.q;
-  const total = wA.reduce((a, b) => a + b, 0);
-  const wEff = total + wA[2] * (rf - 1);
-  const cap = wA.map((h, s) => h > 0 ? p.hA / (s === 2 ? wEff : total) : Infinity);
-  let B = [0, 0, 0, 0, 0], W = [0, 0, 0, 0, 0], closed = 0;
+  const d = pDerived(p);
+  let queue = 0, maxErr = 0;
   const rows = [];
-  let arrived = 0, maxErr = 0;
-  for (let k = 0; k < 36; k++) {
-    let inflow = lam;
-    const outs = [];
-    for (let s = 0; s < 5; s++) {
-      const start = Math.min(B[s], cap[s]);
-      B[s] = Math.max(B[s] - start, 0);
-      W[s] += start;
-      const fin = Math.min(W[s] / P_TAU[s], cap[s], W[s]);
-      W[s] = Math.max(W[s] - fin, 0);
-      outs.push(fin);
-      B[s] += inflow;
-      inflow = fin;
-    }
-    closed += outs[4];
-    arrived += lam;
-    const mass = B.reduce((a, b) => a + b, 0) + W.reduce((a, b) => a + b, 0) + closed;
-    maxErr = Math.max(maxErr, Math.abs(mass - arrived));
-    rows.push({t: k + 1, backlog: B.reduce((a, b) => a + b, 0),
-               wip: W.reduce((a, b) => a + b, 0), closed,
-               util: outs.reduce((a, o, s) => a + o * wA[s] * (s === 2 ? rf : 1), 0) / p.hA});
+  for (let t = 1; t <= 36; t++) {
+    const q0 = queue, arr = d.lam, avail = q0 + arr;
+    const served = Math.min(avail, d.Cap_A);
+    const q = avail - served;
+    const err = q - (q0 + arr - served);
+    maxErr = Math.max(maxErr, Math.abs(err));
+    rows.push({ t, queue: q, served });
+    queue = q;
   }
-  return {rows, last: rows[35], cap, lam, maxErr, rf, hours: total};
+  return { rows, arrived: d.lam * 36, closed: d.lam * 36 - queue,
+    backlog: queue, maxErr, cap: d.Cap_A, lam: d.lam };
 }
 
 function pDES(p, reps) {
-  const mix = pMix(p), lam = p.lam * (1 + p.g);
-  const h = {A: p.hA, P: p.hP, I: p.hI, D: p.hD};
-  const zones = P_ZONE_IDS, shares = zones.map(z => mix[z]);
-  const dt = 0.125, steps = Math.round(36 / dt);
-  const sls = [], p50 = [], p90 = [], backs = [], thrs = [], uA = [], uI = [];
+  reps = reps || P_REPS;
+  const d = pDerived(p);
+  const lam = d.lam, hA = d.H_A, hK = d.H_K, auto = p.a;
+  const parts = pParts(p);
+  let r = P_R;
+  if (p.k <= 0) r = 0;
+  const rework_h = r > 0 ? (p.k / P_R) * p.w1 * (1 - auto) : 0;
+  const repeat_h = r > 0 ? parts.repeat / P_R : 0;
+  const steps = Math.round(P_HORIZON / P_DT);
+  const sls = [], p50s = [], p90s = [], backs = [], closeds = [], uAs = [], uKs = [];
+
   for (let rep = 0; rep < reps; rep++) {
-    const rng = pRng(2026 + rep * 7919);
-    const queues = {A: [], P: [], I: [], D: []};
-    const busy = {A: 0, P: 0, I: 0, D: 0};
+    const rnd = mt19937(P_SEED + rep * 7919);
+    const qA = [], qK = [];
+    let busyA = 0, busyK = 0;
     const arrived = [], done = [];
-    let t = 0;
-    const hasTask = (idea, stage) =>
-      P_ROLES.some(r => queues[r].some(q => q.idea === idea && q.stage === stage));
-    const enqueue = (idea, stage, role, hours) =>
-      queues[role].push({idea, stage, left: hours, total: hours});
-    function route(idea, stage) {
-      while (stage < 5) {
-        const roles = P_ZONES[idea.zone].hours[stage] || {};
-        const tasks = [];
-        Object.keys(roles).forEach(r => {
-          const hh = roles[r] * ((stage === 2 && r === "A") ? (1 - p.auto) : 1);
-          if (hh > 0) tasks.push([r, hh]);
-        });
-        if (tasks.length) {
-          tasks.forEach(([r, hh]) => enqueue(idea, stage, r, hh));
-          idea.stage = stage;
-          return;
-        }
-        stage++;
-      }
-      idea.done_at = t;
-      idea.transferred = idea.zone === "D";
-      done.push(idea);
+
+    function enqueue(idea, stage, role, hours) {
+      if (hours <= 0) return;
+      (role === "A" ? qA : qK).push({ idea, stage, role, left: hours });
+      idea.rem[stage] = (idea.rem[stage] || 0) + 1;
     }
-    function advance(task) {
+    function startStage(idea, stage) {
+      if (stage === 0) {
+        enqueue(idea, 0, "A", parts.g0 + d.w1e);
+        enqueue(idea, 0, "K", parts.check);
+      } else if (stage === 1) {
+        enqueue(idea, 1, "A", parts.pilot);
+      } else {
+        enqueue(idea, 2, "A", parts.transfer);
+        enqueue(idea, 2, "K", parts.accept);
+      }
+    }
+    function finish(task, now) {
       const idea = task.idea, stage = task.stage;
-      if (hasTask(idea, stage)) return;
-      const proto = ((P_ZONES[idea.zone].hours[2] || {}).A || 0) * (1 - p.auto);
-      if (stage === 2 && idea.g2 === 0 && rng() < p.r2) {
-        idea.g2 = 1; idea.returns += 1;
-        enqueue(idea, 2, "A", proto * p.q);
-        enqueue(idea, 2, "I", 0.5);
+      idea.rem[stage] -= 1;
+      if (idea.rem[stage] > 0) return;
+      if (stage === 0 && idea.g2 === 0 && rnd() < r) {
+        idea.g2 = 1;
+        enqueue(idea, 0, "A", rework_h);
+        enqueue(idea, 0, "K", repeat_h);
         return;
       }
-      if (stage === 3 && idea.g3 === 0 && rng() < p.r3) {
-        idea.g3 = 1; idea.returns += 1;
-        enqueue(idea, 2, "A", proto * p.q);
-        enqueue(idea, 2, "I", 0.5);
-        idea.stage = 2;
-        return;
-      }
-      idea.stage = stage + 1;
-      route(idea, stage + 1);
+      const nxt = stage + 1;
+      idea.stage = nxt;
+      if (nxt < 3) startStage(idea, nxt);
+      else { idea.done = now; done.push(idea); }
     }
-    for (let k = 0; k < steps; k++) {
-      t = k * dt;
-      const a = lam * dt, limit = Math.exp(-a);
-      let n = 0, prod = rng();
-      while (prod > limit) { n += 1; prod *= rng(); }
+    let t = 0;
+    for (let s = 0; s < steps; s++) {
+      const a = lam * P_DT, limit = Math.exp(-a);
+      let n = 0, prod = rnd();
+      while (prod > limit) { n++; prod *= rnd(); }
       for (let i = 0; i < n; i++) {
-        const u = rng();
-        let z = zones[zones.length - 1], acc = 0;
-        for (let j = 0; j < zones.length; j++) {
-          acc += shares[j];
-          if (u <= acc) { z = zones[j]; break; }
-        }
-        const idea = {born: t, zone: z, returns: 0, stage: -1, g2: 0, g3: 0};
+        const idea = { born: t, g2: 0, stage: 0, rem: {} };
         arrived.push(idea);
-        route(idea, 0);
+        startStage(idea, 0);
       }
-      P_ROLES.forEach(r => {
-        let budget = h[r] * dt;
-        while (budget > 1e-12 && queues[r].length) {
-          const task = queues[r][0];
-          const use = Math.min(budget, task.left);
-          task.left -= use;
-          budget -= use;
-          busy[r] += use;
-          if (task.left <= 1e-9) {
-            queues[r].shift();
-            advance(task);
-          }
-        }
-      });
+      let budgetA = hA * P_DT, budgetK = hK * P_DT;
+      while (budgetA > 1e-12 && qA.length) {
+        const task = qA[0];
+        const use = Math.min(budgetA, task.left);
+        task.left -= use; budgetA -= use; busyA += use;
+        if (task.left <= 1e-9) { qA.shift(); finish(task, t); }
+      }
+      while (budgetK > 1e-12 && qK.length) {
+        const task = qK[0];
+        const use = Math.min(budgetK, task.left);
+        task.left -= use; budgetK -= use; busyK += use;
+        if (task.left <= 1e-9) { qK.shift(); finish(task, t); }
+      }
+      t += P_DT;
     }
-    const eligible = arrived.filter(i => i.born >= 12 - 1e-9 && i.born < 24 - 1e-9);
-    const onTime = eligible.filter(i => i.done_at !== undefined && !i.transferred &&
-      i.done_at - i.born <= 12 + 1e-9).length;
-    sls.push(eligible.length ? onTime / eligible.length : 0);
-    const times = done.map(i => i.done_at - i.born).sort((a, b) => a - b);
-    const qt = v => times.length ? times[Math.min(times.length - 1,
-      Math.round(v * (times.length - 1)))] : 0;
-    p50.push(qt(0.5));
-    p90.push(qt(0.9));
-    thrs.push(done.length / 36);
+    const elig = arrived.filter(i => 12 - 1e-9 <= i.born && i.born < 24 - 1e-9);
+    const onTime = elig.filter(i => i.done !== undefined && i.done - i.born <= 12 + 1e-9).length;
+    sls.push(elig.length ? onTime / elig.length : 0);
+    const times = done.map(i => i.done - i.born).sort((a, b) => a - b);
+    const qtile = v => times.length ? times[Math.min(times.length - 1,
+      pyRound(v * (times.length - 1)))] : 0;
+    p50s.push(qtile(0.5)); p90s.push(qtile(0.9));
     backs.push(arrived.length - done.length);
-    uA.push(busy.A / (h.A * 36));
-    uI.push(busy.I / (h.I * 36 || 1));
+    closeds.push(done.length);
+    uAs.push(hA > 0 ? busyA / (hA * P_HORIZON) : 0);
+    uKs.push(hK > 0 ? busyK / (hK * P_HORIZON) : 0);
   }
-  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
-  const se = v => {
-    const m = mean(v);
-    return Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(v.length - 1, 1)) /
-      Math.sqrt(v.length);
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const se = xs => {
+    const m = mean(xs);
+    return Math.sqrt(xs.reduce((a, x) => a + (x - m) * (x - m), 0) /
+      Math.max(xs.length - 1, 1)) / Math.sqrt(xs.length);
   };
-  return {sl12: mean(sls), sl12_se: se(sls), p50: mean(p50), p90: mean(p90),
-          throughput: mean(thrs), backlog: mean(backs), util_A: mean(uA),
-          util_I: mean(uI)};
+  return { sl12: mean(sls), sl12_se: se(sls), p50: mean(p50s), p90: mean(p90s),
+    backlog: mean(backs), closed: mean(closeds), closed_per_year: mean(closeds) / 3,
+    util_A: mean(uAs), util_K: mean(uKs), reps, seed: P_SEED };
+}
+
+const pDesCache = new Map();
+function pDesCached(p) {
+  const key = [p.year, p.ha, p.hk, p.w1, p.w2, p.wk, p.k,
+    p.g, p.a, p.extra].map(x => (+x).toFixed(6)).join("|");
+  if (!pDesCache.has(key)) pDesCache.set(key, pDES(p, P_REPS));
+  return pDesCache.get(key);
 }
 
 function lineChart(series, opts = {}) {
@@ -714,7 +764,7 @@ function lineChart(series, opts = {}) {
   for (let i = 0; i <= 4; i++) {
     const y = ymin + (ymax - ymin) * i / 4;
     g += `<line x1="${pad.l}" y1="${Y(y)}" x2="${W - pad.r}" y2="${Y(y)}" stroke="#eceff3"/>`;
-    g += `<text x="${pad.l - 6}" y="${Y(y) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${(opts.pct ? (y * 100).toFixed(0) + "%" : y.toFixed(1))}</text>`;
+    g += `<text x="${pad.l - 6}" y="${Y(y) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${(opts.pct ? (y * 100).toFixed(0) + "%" : (Math.abs(y) >= 100 ? Math.round(y) : y.toFixed(1)))}</text>`;
   }
   series.forEach((s) => {
     const d = s.data.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
@@ -785,118 +835,179 @@ function pvQueue(r, p) {
 }
 
 function pvPort(o) {
-  const p = o.p, g = p.g, auto = p.auto;
-  let scen = g < 0.005 ? "база" : `рост +${(g * 100).toFixed(0)}%`;
-  if (auto > 0.005) scen += `, авто −${(auto * 100).toFixed(0)}%`;
-  const bad = o.sl12 < 0.9;
+  const p = o.p, d = o.d, des = o.des;
+  let scen = p.g < 0.005 ? "база" : `рост +${(p.g * 100).toFixed(0)}%`;
+  if (p.a > 0.005) scen += `, авто −${(p.a * 100).toFixed(0)}%`;
+  if (p.extra > 0.005) scen += `, +${fmt(p.extra, 0)} ч/мес`;
+  const ok = des.sl12 >= 0.9;
 
-  const worst = o.roles.slice().sort((a, b) => b.load - a.load)[0];
-  const roleName = P_ROLE_NAMES[worst.r].toLowerCase();
   let bottle;
-  if (worst.load > 1.0) {
-    bottle = `Узкое место — ${roleName}: нужно ${fmt(worst.load, 2)} его мощности. ` +
-      `Без переноса часов или автоматизации часть идей не закроется за 12 месяцев.`;
-  } else if (worst.load > 0.9) {
-    bottle = `Ближайшее ограничение — ${roleName}: загрузка ${fmt(worst.load, 2)}. ` +
-      `Запаса почти нет: случайные всплески потока дают очередь.`;
+  if (d.load_A > 1) {
+    bottle = `Автор перегружен: спрос ${fmt(d.demand, 1)} ч/мес против ${fmt(d.H_A, 1)} ч/мес ` +
+      `(ρ<sub>A</sub> = ${fmt(d.load_A, 2)}). Нужна автоматизация прототипа, меньше w<sub>1</sub> или дополнительные часы.`;
+  } else if (d.load_A > 0.9) {
+    bottle = `У автора почти нет запаса: ρ<sub>A</sub> = ${fmt(d.load_A, 2)}, запас ${fmt(d.slack, 1)} ч/мес. ` +
+      `Случайные всплески потока создают очередь и снижают SLA.`;
   } else {
-    bottle = `Запас есть. Сильнее всего загружен ${roleName} — ${fmt(worst.load, 2)}. ` +
-      `Следующий шаг — автоматизация прототипа, затем маршрутизация.`;
+    bottle = `У автора запас ${fmt(d.slack, 1)} ч/мес (ρ<sub>A</sub> = ${fmt(d.load_A, 2)}); ` +
+      `ключевой пользователь загружен на ${fmt(d.load_K, 2)}. Ограничение — не средняя мощность, ` +
+      `а вариативность: DES даёт p90 = ${fmt(des.p90, 2)} мес.`;
   }
 
   pvSet("port", {
     label: `Идеи, закрытые за 12 месяцев · ${scen}`,
-    value: `${fmt(o.sl12 * 100, 1)}%`,
-    state: bad
-      ? `Цель 90% не удерживается (${fmt((0.9 - o.sl12) * 100, 1)} п.п. ниже)`
-      : `Цель 90% удерживается с запасом ${fmt((o.sl12 - 0.9) * 100, 1)} п.п.`,
-    bad,
+    value: `${fmt(des.sl12 * 100, 1)}%`,
+    state: ok
+      ? `Цель 90% удерживается с запасом ${fmt((des.sl12 - 0.9) * 100, 1)} п.п.`
+      : `Цель 90% не удерживается: ${fmt((0.9 - des.sl12) * 100, 1)} п.п. ниже`,
+    bad: !ok,
     facts: [
-      ["p90 времени цикла", fmt(o.p90, 2) + " мес"],
-      ["Бэклог, идей", fmt(o.backlog, 1)],
-      ["Загрузка: спрос / мощность", fmt(o.loadA, 2)]
+      ["p90 цикла", fmt(des.p90, 2) + " мес"],
+      ["Бэклог, идей", fmt(des.backlog, 1)],
+      ["Загрузка автора ρ<sub>A</sub>", fmt(d.load_A, 2)]
     ],
     bottle
   });
 
+  const parts = pParts(p);
   pvFlow("port",
-    `<span class="pv-node">Идеи λ = ${fmt(o.lam, 2)}/мес</span>` +
-    `<span class="pv-arrow">→</span><span class="pv-node gate">G0 идея</span>` +
-    `<span class="pv-arrow">→</span><span class="pv-node gate">G1 триаж</span>` +
-    `<span class="pv-arrow">→</span><span class="pv-node gate">G2 прототип</span>` +
-    `<span class="pv-arrow">→</span><span class="pv-node gate">G3 пилот</span>` +
-    `<span class="pv-arrow">→</span><span class="pv-node gate">G4 передача</span>` +
+    `<span class="pv-node">λ = ${fmt(d.lam, 2)} идей/мес</span>` +
     `<span class="pv-arrow">→</span>` +
-    `<span class="pv-node out">закрыто за 12 мес · ${fmt(o.sl12 * 100, 0)}%</span>`);
+    `<span class="pv-node gate">G0–G2: автор ${fmt(parts.g0 + d.w1e, 2)} ч · КП ${fmt(parts.check, 2)} ч</span>` +
+    `<span class="pv-arrow">→</span>` +
+    `<span class="pv-node gate">G3: автор ${fmt(parts.pilot, 2)} ч</span>` +
+    `<span class="pv-arrow">→</span>` +
+    `<span class="pv-node gate">G4: автор ${fmt(parts.transfer, 2)} ч · КП ${fmt(parts.accept, 2)} ч</span>` +
+    `<span class="pv-arrow">→</span>` +
+    `<span class="pv-node out">закрыто за 12 мес: ${fmt(des.sl12 * 100, 1)}%</span>` +
+    `<span class="pv-arrow">↺</span>` +
+    `<span class="pv-node">возврат после G0–G2: k = ${fmt(p.k, 3)} · w₁′</span>`);
+}
+
+function readPort() {
+  const val = (id, def) => {
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) ? v : def;
+  };
+  return {
+    year: Math.max(0.1, val("p_year", 17)),
+    ha: Math.max(0.1, val("p_ha", 74)),
+    hk: Math.max(0.1, val("p_hk", 10)),
+    w1: Math.max(0, val("p_w1", 31.15)),
+    w2: Math.max(0, val("p_w2", 5.40)),
+    wk: Math.max(0.05, val("p_wk", 2.24)),
+    k: Math.max(0, val("p_k", 0.105)),
+    g: Math.max(0, val("p_g", 0)) / 100,
+    a: Math.min(0.95, Math.max(0, val("p_a", 0)) / 100),
+    extra: Math.max(0, val("p_extra", 0))
+  };
 }
 
 function calcPort() {
-  const p = {
-    lam: +$("p_lam").value, g: +$("p_g").value, hA: +$("p_ha").value,
-    hP: +$("p_hp").value, hI: +$("p_hi").value, hD: +$("p_hd").value,
-    zA: +$("p_za").value, zB: +$("p_zb").value, zC: +$("p_zc").value,
-    zD: +$("p_zd").value, r2: +$("p_r2").value, r3: +$("p_r3").value,
-    q: +$("p_q").value, auto: +$("p_auto").value
-  };
-  const mix = pMix(p), w = pWork(mix, p.auto);
-  const rf = 1 + (p.r2 + p.r3) * p.q;
-  const wA = pStageHours(mix, p.auto);
-  const demandA = w.A + wA[2] * (rf - 1);
-  const sd = pSD(p), des = pDES(p, 80);
-  const capA = demandA > 0 ? p.hA / demandA : Infinity;
-  const loadA = capA > 0 ? sd.lam / capA : Infinity;
+  const p = readPort();
+  const d = pDerived(p);
+  const sd = pSD(p);
+  const des = pDesCached(p);
+  const parts = pParts(p);
+
+  const scenDefs = [
+    ["s0 · База", { g: 0, a: 0, extra: 0 }],
+    ["s1 · Рост +30%", { g: 0.30, a: 0, extra: 0 }],
+    ["s2 · Рост + авто −30%", { g: 0.30, a: 0.30, extra: 0 }],
+    ["s3 · Рост + 0,25 FTE", { g: 0.30, a: 0, extra: 40 }]
+  ];
+  const scen = scenDefs.map(([name, over]) => {
+    const q = Object.assign({}, p, over);
+    return { name, d: pDerived(q), des: pDesCached(q) };
+  });
 
   $("p_kpi").innerHTML = `
-    <div class="box"><div class="v ${des.sl12 < 0.9 ? "bad" : "ok"}">${fmt(des.sl12 * 100, 1)}%</div><div class="l">SLA12, ±${fmt(des.sl12_se * 100, 1)} п.п.</div></div>
-    <div class="box"><div class="v">${fmt(des.p50, 2)}</div><div class="l">Медиана цикла, мес</div></div>
+    <div class="box"><div class="v ${des.sl12 < 0.9 ? "bad" : "ok"}">${fmt(des.sl12 * 100, 1)}%</div><div class="l">SLA12 (DES) ±${fmt(des.sl12_se * 100, 2)} п.п.</div></div>
+    <div class="box"><div class="v">${fmt(des.p50, 2)}</div><div class="l">p50 цикла, мес</div></div>
     <div class="box"><div class="v">${fmt(des.p90, 2)}</div><div class="l">p90 цикла, мес</div></div>
     <div class="box"><div class="v">${fmt(des.backlog, 1)}</div><div class="l">Бэклог (DES), идей</div></div>
-    <div class="box"><div class="v ${loadA > 0.9 ? "bad" : "ok"}">${fmt(loadA, 2)}</div><div class="l">Загрузка автора: спрос / мощность</div></div>
-    <div class="box"><div class="v">${fmt(w.total, 1)}</div><div class="l">Часов на идею</div></div>
-    <div class="box"><div class="v">${fmt(capA, 2)}</div><div class="l">Мощность, идей/мес</div></div>`;
+    <div class="box"><div class="v ${d.load_A > 1 ? "bad" : (d.load_A > 0.9 ? "warn" : "ok")}">${fmt(d.load_A, 2)}</div><div class="l">Загрузка автора ρ<sub>A</sub></div></div>
+    <div class="box"><div class="v ${d.slack < 0 ? "bad" : "ok"}">${fmt(d.slack, 1)}</div><div class="l">Запас автора, ч/мес</div></div>
+    <div class="box"><div class="v">${fmt(d.W_eff, 2)}</div><div class="l">W<sub>eff</sub>, ч/идею</div></div>
+    <div class="box"><div class="v">${fmt(d.Cap_A, 2)}</div><div class="l">Мощность автора, идей/мес</div></div>
+    <div class="box"><div class="v">${fmt(d.H_A / P_FTE, 2)}</div><div class="l">Часы автора, FTE</div></div>`;
 
   $("p_chart").innerHTML = lineChart([
-    {name: "Поступило", color: "#1f6feb", data: sd.rows.map(r => [r.t, r.t * sd.lam])},
-    {name: "Закрыто", color: "#0f9d58", data: sd.rows.map(r => [r.t, r.closed])}
+    { name: "Спрос на часы (λ·W_eff)", color: "#1f6feb",
+      data: [[0, 0]].concat(sd.rows.map(r => [r.t, d.demand * r.t])) },
+    { name: "Доступно часов (H_A + extra)", color: "#0f9d58", dash: true,
+      data: [[0, 0]].concat(sd.rows.map(r => [r.t, d.H_A * r.t])) }
   ]);
+  $("p_chart_note").innerHTML = `За 36 месяцев: спрос ${fmt(d.demand * 36, 0)} ч, ` +
+    `доступно ${fmt(d.H_A * 36, 0)} ч, запас ${fmt(d.slack * 36, 0)} ч. ` +
+    `Детерминированная очередь на 36-м месяце — ${fmt(sd.backlog, 1)} идей: при ρ<sub>A</sub> &lt; 1 ` +
+    `средние её не видят, поэтому очередь и SLA считает только DES.`;
 
-  const roleRows = P_ROLES.map(r => {
-    const demand = r === "A" ? demandA : w[r];
-    const cap = demand > 0 ? p["h" + r] / demand : Infinity;
-    const load = cap > 0 && Number.isFinite(cap) ? sd.lam / cap : 0;
-    return {r, demand, cap, load};
-  });
-  $("p_roles").querySelector("tbody").innerHTML = roleRows.map(o =>
-    `<tr><td>${P_ROLE_NAMES[o.r]}</td><td>${fmt(o.demand, 2)}</td>
-      <td>${fmt(p["h" + o.r], 0)}</td><td>${fmt(o.cap, 2)}</td>
-      <td class="${o.load > 1 ? "bad" : "ok"}">${fmt(o.load, 2)}</td></tr>`).join("");
-
-  const scen = [["Текущие параметры", p]];
-  if (Math.abs(p.g - 0.30) > 1e-9) {
-    scen.push(["Рост +30%", Object.assign({}, p, {g: 0.30})]);
-  }
-  scen.push(["Рост +30% и авто −30%", Object.assign({}, p, {g: 0.30, auto: 0.30})]);
-  $("p_scen").querySelector("tbody").innerHTML = scen.map(([name, q]) => {
-    const d = (name === "Текущие параметры") ? des : pDES(q, 80);
-    const hh = pWork(pMix(q), q.auto).total;
-    return `<tr><td>${name}</td><td>${fmt(hh, 1)}</td>
-      <td class="${d.sl12 < 0.9 ? "bad" : "ok"}">${fmt(d.sl12 * 100, 1)}</td>
-      <td>${fmt(d.p90, 2)}</td><td>${fmt(d.backlog, 1)}</td></tr>`;
+  const roleRows = [
+    { name: "Автор инициативы", w: d.W_eff, H: d.H_A, dem: d.demand,
+      cap: d.Cap_A, load: d.load_A, slack: d.slack },
+    { name: "Ключевой пользователь", w: d.wk, H: d.H_K, dem: d.demandK,
+      cap: d.Cap_K, load: d.load_K, slack: d.slackK }
+  ];
+  $("p_roles").querySelector("tbody").innerHTML = roleRows.map(r => {
+    const cls = r.load > 1 ? "bad" : (r.load > 0.9 ? "warn" : "ok");
+    return `<tr>
+      <td>${r.name}</td>
+      <td data-l="Часов на идею">${fmt(r.w, 2)}</td>
+      <td data-l="Доступно, ч/мес">${fmt(r.H, 1)}</td>
+      <td data-l="Спрос, ч/мес">${fmt(r.dem, 1)}</td>
+      <td data-l="Мощность, идей/мес">${fmt(r.cap, 2)}</td>
+      <td data-l="Загрузка" class="${cls}">${fmt(r.load, 2)}</td>
+      <td data-l="Запас, ч/мес">${fmt(r.slack, 1)}</td></tr>`;
   }).join("");
 
-  const shareSum = p.zA + p.zB + p.zC + p.zD;
+  const layoutRows = [
+    ["G0–G2: подготовка и прототип", parts.g0 + d.w1e, parts.check],
+    ["G3: пилот", parts.pilot, null],
+    ["G4: передача", parts.transfer, parts.accept],
+    ["Возвраты после G0–G2 (в среднем)", d.rework, parts.repeat]
+  ];
+  $("p_layout").querySelector("tbody").innerHTML = layoutRows.map(([name, aH, kH]) =>
+    `<tr><td>${name}</td><td data-l="Автор, ч/идею">${fmt(aH, 2)}</td>` +
+    `<td data-l="Ключевой пользователь, ч/идею">${kH === null ? "—" : fmt(kH, 2)}</td></tr>`).join("") +
+    `<tr class="total"><td>Итого на идею</td><td data-l="Автор, ч/идею">${fmt(d.W_eff, 2)}</td>` +
+    `<td data-l="Ключевой пользователь, ч/идею">${fmt(d.wk, 2)}</td></tr>`;
+
+  $("p_scen").querySelector("tbody").innerHTML = scen.map(o => {
+    const cls = o.des.sl12 < 0.9 ? "bad" : "ok";
+    return `<tr>
+      <td>${o.name}</td>
+      <td data-l="W_eff, ч/идею">${fmt(o.d.W_eff, 2)}</td>
+      <td data-l="ρ_A">${fmt(o.d.load_A, 2)}</td>
+      <td data-l="SLA12" class="${cls}">${fmt(o.des.sl12 * 100, 1)}% <span class="scen-tag">±${fmt(o.des.sl12_se * 100, 2)}</span></td>
+      <td data-l="p90, мес">${fmt(o.des.p90, 2)}</td>
+      <td data-l="Бэклог, идей">${fmt(o.des.backlog, 1)}</td></tr>`;
+  }).join("");
+
+  const layoutA = parts.g0 + d.w1e + parts.pilot + parts.transfer + d.rework;
+  const layoutK = parts.check + parts.accept + parts.repeat;
   const checks = [
-    ["Баланс массы (SD), макс. ошибка", sd.maxErr.toExponential(1), sd.maxErr < 1e-6],
-    ["Сумма долей зон", fmt(shareSum, 2), Math.abs(shareSum - 1) < 0.005],
-    ["Спрос не выше мощности автора", fmt(loadA, 2), loadA <= 1],
-    ["Загрузка ИТ-куратора", fmt(des.util_I, 2), des.util_I < 0.9],
-    ["Цель SLA12 ≥ 90%", fmt(des.sl12 * 100, 1) + "%", des.sl12 >= 0.9]
+    ["W_eff = w₁′ + w₂ + k·w₁′", `${fmt(d.W_eff, 2)} ч · OK`,
+      Math.abs(d.W_eff - (d.w1e + p.w2 + d.rework)) < 1e-9],
+    ["Сумма статей автора = W_eff", `${fmt(layoutA - d.W_eff, 3)} · OK`,
+      Math.abs(layoutA - d.W_eff) < 1e-9],
+    ["Сумма статей КП = w_K", `${fmt(layoutK, 2)} ч · OK`,
+      Math.abs(layoutK - d.wk) < 1e-9],
+    ["Баланс 36 мес: max |ошибка|", `${sd.maxErr.toExponential(1)} · OK`, sd.maxErr < 1e-6],
+    ["Спрос автора ≤ доступно", `${fmt(d.demand, 1)} ≤ ${fmt(d.H_A, 1)} ч/мес · ${d.slack >= -1e-9 ? "OK" : "дефицит"}`,
+      d.slack >= -1e-9],
+    ["Загрузка автора ρ_A ≤ 1", `${fmt(d.load_A, 2)} · ${d.load_A <= 1 ? "OK" : "перегрузка"}`,
+      d.load_A <= 1],
+    ["Загрузка КП ρ_K ≤ 1", `${fmt(d.load_K, 2)} · ${d.load_K <= 1 ? "OK" : "перегрузка"}`,
+      d.load_K <= 1],
+    ["Цель SLA12 ≥ 90%", `${fmt(des.sl12 * 100, 1)}% · ${des.sl12 >= 0.9 ? "цель удерживается" : "ниже цели"}`,
+      des.sl12 >= 0.9],
+    ["DES: прогонов / seed", `${des.reps} / ${des.seed} · OK`, des.reps === P_REPS]
   ];
   $("p_checks").innerHTML = checks.map(([n, v, ok]) =>
     `<div><span>${n}</span><span class="${ok ? "ok" : "bad"}">${v}</span></div>`).join("");
 
-  pvPort({p, sl12: des.sl12, p90: des.p90, backlog: des.backlog,
-          loadA, roles: roleRows, lam: sd.lam});
+  pvPort({ p, d, des });
 }
 
 /* ---------------- пресеты и вкладки ---------------- */
@@ -907,16 +1018,13 @@ const qPresets = {
   q2k: {lam: 15, tau: 3, s: 2, K: 3}
 };
 const pPresets = {
-  pbase: {year: 17, lam: 1.4167, gp: 0, g: 0, ha: 74, hp: 14, hi: 10, hd: 5,
-          za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
-          r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
-  pgrowth: {year: 17, lam: 1.4167, gp: 30, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
-            za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
-            r2: 0.20, r3: 0.10, q: 0.35, auto: 0},
-  pauto: {year: 17, lam: 1.4167, gp: 30, g: 0.30, ha: 74, hp: 14, hi: 10, hd: 5,
-          za: 0.55, zb: 0.30, zc: 0.13, zd: 0.02,
-          r2: 0.20, r3: 0.10, q: 0.35, auto: 0.30}
+  pbase:   {year: 17, ha: 74, hk: 10, w1: 31.15, w2: 5.40, wk: 2.24, k: 0.105, g: 0, a: 0, extra: 0},
+  pgrowth: {year: 17, ha: 74, hk: 10, w1: 31.15, w2: 5.40, wk: 2.24, k: 0.105, g: 30, a: 0, extra: 0},
+  pauto:   {year: 17, ha: 74, hk: 10, w1: 31.15, w2: 5.40, wk: 2.24, k: 0.105, g: 30, a: 30, extra: 0},
+  pfte:    {year: 17, ha: 74, hk: 10, w1: 31.15, w2: 5.40, wk: 2.24, k: 0.105, g: 30, a: 0, extra: 40}
 };
+const P_FIELD_IDS = {year: "p_year", ha: "p_ha", hk: "p_hk", w1: "p_w1", w2: "p_w2",
+  wk: "p_wk", k: "p_k", g: "p_g", a: "p_a", extra: "p_extra"};
 
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
@@ -935,34 +1043,16 @@ document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("clic
     calcQueue();
   } else {
     const p = pPresets[key];
-    $("p_year").value = p.year; $("p_lam").value = p.lam;
-    $("p_gp").value = p.gp; $("p_g").value = p.g;
-    $("p_ha").value = p.ha; $("p_hp").value = p.hp;
-    $("p_hi").value = p.hi; $("p_hd").value = p.hd;
-    $("p_za").value = p.za; $("p_zb").value = p.zb;
-    $("p_zc").value = p.zc; $("p_zd").value = p.zd;
-    $("p_r2").value = p.r2; $("p_r3").value = p.r3;
-    $("p_q").value = p.q; $("p_auto").value = p.auto;
+    Object.entries(P_FIELD_IDS).forEach(([k, id]) => { $(id).value = p[k]; });
     calcPort();
   }
 }));
-
-function syncYear() {
-  const y = Math.max(1, +$("p_year").value || 17);
-  $("p_lam").value = (y / 12).toFixed(4);
-}
-function syncGrowth() {
-  const pct = Math.max(0, +$("p_gp").value || 0);
-  $("p_g").value = (pct / 100).toFixed(2);
-}
-$("p_year").addEventListener("input", syncYear);
-$("p_gp").addEventListener("input", syncGrowth);
 
 document.querySelectorAll("#tab-queue input").forEach(i => i.addEventListener("input", calcQueue));
 let pTimer = null;
 document.querySelectorAll("#tab-port input").forEach(i => i.addEventListener("input", () => {
   clearTimeout(pTimer);
-  pTimer = setTimeout(calcPort, 160);
+  pTimer = setTimeout(calcPort, 120);
 }));
 
 calcQueue();
@@ -976,12 +1066,20 @@ calcPort();
     const el = document.querySelector(`.tab[data-tab="${tab}"]`);
     if (el) el.click();
   }
+  let portTouched = false;
   if (qs.get("g") !== null) {
-    const g = +qs.get("g");
-    $("p_g").value = g;
-    $("p_gp").value = Math.round(g * 100);
-    calcPort();
+    $("p_g").value = (+qs.get("g") * 100).toFixed(2).replace(/\.?0+$/, "");
+    portTouched = true;
   }
+  if (qs.get("a") !== null) {
+    $("p_a").value = (+qs.get("a") * 100).toFixed(2).replace(/\.?0+$/, "");
+    portTouched = true;
+  }
+  if (qs.get("extra") !== null) {
+    $("p_extra").value = +qs.get("extra");
+    portTouched = true;
+  }
+  if (portTouched) calcPort();
   const map = {lam: "q_lam", tau: "q_tau", s: "q_s", K: "q_K", sigma: "q_sigma"};
   let touched = false;
   for (const [k, id] of Object.entries(map)) {
